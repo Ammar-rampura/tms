@@ -1,9 +1,10 @@
 import { useEffect, useState, useRef } from 'react'
 import { motion } from 'framer-motion'
-import { BookOpenText, QrCode, ShieldCheck, Printer } from 'lucide-react'
+import { BookOpen, QrCode, ShieldCheck, Printer, Download } from 'lucide-react'
 import QRCode from 'qrcode'
+import { toPng } from 'html-to-image'
 import type { Student } from '@/types'
-import { getMarhalaStatus } from '@/lib/quran'
+import { toast } from 'sonner'
 
 interface StudentIdCardProps {
   student: Student
@@ -13,21 +14,24 @@ interface StudentIdCardProps {
 
 export function StudentIdCard({ student, className = '', showActions = true }: StudentIdCardProps) {
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('')
+  const [downloading, setDownloading] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const payload = JSON.stringify({
-      id: student.id,
-      name: student.name,
+    const scanPayload = JSON.stringify({
+      prefix: 'TMS_ATTENDANCE',
+      userType: 'student',
+      userId: student.id,
       its: student.its,
+      name: student.name,
       program: student.program,
     })
 
-    QRCode.toDataURL(payload, {
+    QRCode.toDataURL(scanPayload, {
       margin: 1,
-      width: 160,
+      width: 320,
       color: {
-        dark: '#173832',
+        dark: '#0F2922',
         light: '#FFFFFF',
       },
     })
@@ -35,308 +39,110 @@ export function StudentIdCard({ student, className = '', showActions = true }: S
       .catch((err) => console.error('Failed to generate QR code', err))
   }, [student])
 
-  const marhala = getMarhalaStatus(student.completedJuz)
-  const completedCount = student.completedJuz?.length || 0
+  async function handleDownloadImage() {
+    if (!cardRef.current) return
+    setDownloading(true)
+    try {
+      if (document.fonts) {
+        await document.fonts.ready
+      }
+
+      const dataUrl = await toPng(cardRef.current, {
+        quality: 1.0,
+        pixelRatio: 3,
+        cacheBust: true,
+      })
+
+      const link = document.createElement('a')
+      link.download = `Student_ID_${student.id}_${student.name.replace(/\s+/g, '_')}.png`
+      link.href = dataUrl
+      link.click()
+      toast.success('Student ID Card downloaded successfully')
+    } catch (err) {
+      console.error('Download error:', err)
+      toast.error('Failed to download ID Card image')
+    } finally {
+      setDownloading(false)
+    }
+  }
 
   function handlePrint() {
     if (!cardRef.current) return
 
-    // Create an isolated printable window to print ONLY the ID card
-    const printWindow = window.open('', '_blank', 'width=500,height=700')
+    const printWindow = window.open('', '_blank', 'width=560,height=800')
     if (!printWindow) {
       window.print()
       return
     }
 
-    const cardHtml = cardRef.current.innerHTML
-
     printWindow.document.write(`
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Student ID Card - ${student.name}</title>
+          <title>Student ID Badge - ${student.name}</title>
           <style>
-            @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
-            
-            @page {
-              size: auto;
-              margin: 15mm;
-            }
-
-            * {
-              box-sizing: border-box;
-              margin: 0;
-              padding: 0;
-              -webkit-print-color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            body {
-              font-family: 'Inter', system-ui, -apple-system, sans-serif;
-              background: #FFFFFF;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              min-height: 100vh;
-              padding: 20px;
-            }
-
-            .id-card-wrapper {
-              width: 360px;
-              border-radius: 18px;
-              border: 2px solid #D6B355;
-              background: #FFFFFF;
-              overflow: hidden;
-              box-shadow: 0 10px 30px rgba(0,0,0,0.12);
-              page-break-inside: avoid;
-            }
-
-            .lanyard-hole {
-              display: flex;
-              justify-content: center;
-              padding-top: 10px;
-            }
-            .lanyard-bar {
-              height: 7px;
-              width: 48px;
-              border-radius: 9999px;
-              background: #E5E7EB;
-              border: 1px solid #D1D5DB;
-            }
-
-            .header-ribbon {
-              background: linear-gradient(135deg, #173832 0%, #1F4B43 50%, #0A1917 100%);
-              color: #FFFFFF;
-              padding: 14px 18px;
-              margin-top: 8px;
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-            }
-            .header-left {
-              display: flex;
-              align-items: center;
-              gap: 10px;
-            }
-            .logo-icon {
-              width: 34px;
-              height: 34px;
-              border-radius: 10px;
-              background: linear-gradient(135deg, #D6B355, #C29B3E);
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              font-size: 18px;
-            }
-            .header-title {
-              font-family: 'Fraunces', serif;
-              font-size: 13px;
-              font-weight: 700;
-              letter-spacing: 0.5px;
-              color: #F3E6BE;
-              line-height: 1.2;
-            }
-            .header-sub {
-              font-size: 9px;
-              text-transform: uppercase;
-              letter-spacing: 1px;
-              color: #A6C9C0;
-            }
-            .program-pill {
-              background: rgba(214, 179, 85, 0.2);
-              border: 1px solid rgba(214, 179, 85, 0.4);
-              color: #F3E6BE;
-              padding: 3px 8px;
-              border-radius: 9999px;
-              font-size: 10px;
-              font-weight: 600;
-              font-family: 'JetBrains Mono', monospace;
-            }
-
-            .card-body {
-              padding: 18px;
-            }
-            .profile-row {
-              display: flex;
-              align-items: flex-start;
-              gap: 14px;
-            }
-            .avatar-box {
-              width: 74px;
-              height: 74px;
-              border-radius: 16px;
-              border: 2px solid #D6B355;
-              background: linear-gradient(135deg, #1F4B43, #173832);
-              color: #F3E6BE;
-              font-family: 'Fraunces', serif;
-              font-size: 28px;
-              font-weight: 700;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              flex-shrink: 0;
-            }
-            .name-box {
-              flex: 1;
-              min-width: 0;
-            }
-            .student-name {
-              font-family: 'Fraunces', serif;
-              font-size: 16px;
-              font-weight: 700;
-              color: #1B2422;
-              line-height: 1.25;
-              margin-bottom: 6px;
-            }
-            .field-label {
-              font-size: 9px;
-              font-weight: 700;
-              text-transform: uppercase;
-              letter-spacing: 0.8px;
-              color: #8C9491;
-              margin-bottom: 1px;
-            }
-            .field-val {
-              font-family: 'JetBrains Mono', monospace;
-              font-size: 13px;
-              font-weight: 700;
-              color: #173832;
-              margin-bottom: 4px;
-            }
-            .field-val-gold {
-              font-family: 'JetBrains Mono', monospace;
-              font-size: 13px;
-              font-weight: 700;
-              color: #8E6F2F;
-            }
-
-            .progress-strip {
-              margin-top: 14px;
-              padding: 10px 12px;
-              border-radius: 12px;
-              background: #F6F4EE;
-              border: 1px solid rgba(27, 36, 34, 0.08);
-            }
-            .strip-header {
-              display: flex;
-              justify-content: space-between;
-              font-size: 11px;
-              font-weight: 600;
-              color: #1B2422;
-              margin-bottom: 6px;
-            }
-            .progress-track {
-              height: 6px;
-              width: 100%;
-              background: #E5E7EB;
-              border-radius: 9999px;
-              overflow: hidden;
-            }
-            .progress-fill {
-              height: 100%;
-              background: linear-gradient(90deg, #256B5B, #D6B355);
-              border-radius: 9999px;
-            }
-            .strip-sub {
-              display: flex;
-              justify-content: space-between;
-              margin-top: 4px;
-              font-size: 9px;
-              color: #6B7280;
-            }
-
-            .footer-row {
-              margin-top: 14px;
-              padding-top: 10px;
-              border-top: 1px dashed #E5E7EB;
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-            }
-            .footer-info {
-              font-size: 10px;
-              color: #4B5563;
-              line-height: 1.4;
-            }
-            .qr-container {
-              padding: 3px;
-              border-radius: 8px;
-              border: 1px solid #E5E7EB;
-              background: #FFFFFF;
-            }
-            .qr-container img {
-              width: 48px;
-              height: 48px;
-              display: block;
-            }
+            @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap');
+            @page { size: auto; margin: 10mm; }
+            * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #FFFFFF; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+            .card { width: 340px; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #173832 0%, #102622 100%); color: #FFFFFF; border: 2px solid #D6B355; box-shadow: 0 20px 40px rgba(0,0,0,0.18); position: relative; }
+            .header { padding: 18px 20px 14px 20px; background: linear-gradient(180deg, rgba(214,179,85,0.2) 0%, rgba(214,179,85,0) 100%); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(214,179,85,0.3); }
+            .inst-name { font-family: 'Cinzel', serif; font-size: 13px; font-weight: 700; letter-spacing: 1.5px; color: #F5E8C7; }
+            .inst-sub { font-size: 8px; text-transform: uppercase; letter-spacing: 1.5px; color: #A6C9C0; margin-top: 2px; }
+            .badge-prog { background: linear-gradient(135deg, #D6B355, #C29B3E); color: #173832; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px; }
+            .body { padding: 18px 20px; }
+            .avatar-row { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+            .avatar { width: 68px; height: 68px; border-radius: 20px; background: linear-gradient(135deg, #D6B355 0%, #B08D3E 100%); color: #173832; display: flex; align-items: center; justify-content: center; font-family: 'Cinzel', serif; font-size: 30px; font-weight: 800; border: 2px solid #FFF; flex-shrink: 0; box-shadow: 0 6px 14px rgba(0,0,0,0.25); }
+            .student-name { font-size: 19px; font-weight: 700; color: #FFFFFF; line-height: 1.25; }
+            .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: rgba(0,0,0,0.25); padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(214,179,85,0.25); margin-bottom: 16px; }
+            .info-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; color: #A6C9C0; font-weight: 600; margin-bottom: 2px; }
+            .info-val { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: #F5E8C7; }
+            .qr-center-box { background: #FFFFFF; padding: 10px; border-radius: 18px; border: 2px solid #D6B355; box-shadow: 0 8px 20px rgba(0,0,0,0.25); display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 14px; }
+            .qr-center-box img { width: 140px; height: 140px; display: block; border-radius: 10px; }
+            .qr-caption { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #173832; margin-top: 6px; }
+            .footer-info { text-align: center; font-size: 11px; font-weight: 600; color: #D1E5E0; border-top: 1px solid rgba(214,179,85,0.2); padding-top: 10px; }
           </style>
         </head>
         <body>
-          <div class="id-card-wrapper">
-            <div class="lanyard-hole">
-              <div class="lanyard-bar"></div>
+          <div class="card">
+            <div class="header">
+              <div>
+                <div class="inst-name">TAHFEEZ-UL-QURAN</div>
+                <div class="inst-sub">Official Student Identity Card</div>
+              </div>
+              <div class="badge-prog">${student.program}</div>
             </div>
-
-            <div class="header-ribbon">
-              <div class="header-left">
-                <div class="logo-icon">📖</div>
+            <div class="body">
+              <div class="avatar-row">
+                <div class="avatar">${student.name.charAt(0).toUpperCase()}</div>
                 <div>
-                  <div class="header-title">TAHFEEZ-UL-QURAN</div>
-                  <div class="header-sub">Official Student ID</div>
-                </div>
-              </div>
-              <div class="program-pill">${student.program}</div>
-            </div>
-
-            <div class="card-body">
-              <div class="profile-row">
-                <div class="avatar-box">
-                  ${student.name.charAt(0).toUpperCase()}
-                </div>
-                <div class="name-box">
                   <div class="student-name">${student.name}</div>
-                  <div>
-                    <div class="field-label">Student ID</div>
-                    <div class="field-val">${student.id}</div>
-                  </div>
-                  <div>
-                    <div class="field-label">ITS Number</div>
-                    <div class="field-val-gold">${student.its}</div>
-                  </div>
                 </div>
               </div>
 
-              <div class="progress-strip">
-                <div class="strip-header">
-                  <span>Hifz Progress</span>
-                  <span><strong>${completedCount}</strong> / 30 Juz</span>
+              <div class="info-grid">
+                <div>
+                  <div class="info-label">Student ID</div>
+                  <div class="info-val">${student.id}</div>
                 </div>
-                <div class="progress-track">
-                  <div class="progress-fill" style="width: ${Math.round((completedCount / 30) * 100)}%;"></div>
-                </div>
-                <div class="strip-sub">
-                  <span>${marhala.text}</span>
-                  <span>${Math.round((completedCount / 30) * 100)}% Complete</span>
+                <div>
+                  <div class="info-label">ITS Number</div>
+                  <div class="info-val">${student.its}</div>
                 </div>
               </div>
 
-              <div class="footer-row">
-                <div class="footer-info">
-                  <div><strong>Phone:</strong> ${student.mobile}</div>
-                  <div style="font-size: 8px; color: #8C9491;">Issued by Tahfeez Management</div>
-                </div>
-                <div class="qr-container">
-                  <img src="${qrCodeUrl}" alt="QR" />
-                </div>
+              <div class="qr-center-box">
+                <img src="${qrCodeUrl}" alt="QR Code" />
+              </div>
+
+              <div class="footer-info">
+                Phone: ${student.mobile || '—'}
               </div>
             </div>
           </div>
-
           <script>
             window.onload = function() {
-              window.focus();
-              window.print();
-              setTimeout(function() { window.close(); }, 500);
+              setTimeout(function() { window.print(); }, 250);
             };
           </script>
         </body>
@@ -347,134 +153,121 @@ export function StudentIdCard({ student, className = '', showActions = true }: S
 
   return (
     <div className={`flex flex-col items-center ${className}`}>
-      {/* Physical-Style ID Card Container */}
+      {/* Student Badge: Deep Pine Forest Green Theme */}
       <motion.div
         ref={cardRef}
-        initial={{ opacity: 0, scale: 0.95 }}
+        initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.4 }}
-        className="relative w-full max-w-[360px] overflow-hidden rounded-2xl border-2 border-brass-400/35 bg-gradient-to-b from-white via-paper to-white shadow-card dark:from-primary-900 dark:via-primary-850 dark:to-primary-900 dark:border-brass-400/25"
+        transition={{ duration: 0.25 }}
+        style={{ width: '340px', maxWidth: '340px' }}
+        className="relative overflow-hidden rounded-[26px] border border-brass-400/60 bg-[#122A24] text-white shadow-xl p-0.5"
       >
-        {/* Lanyard Punch Hole Decoration */}
-        <div className="flex justify-center pt-2.5">
-          <div className="h-2 w-12 rounded-full border border-primary-900/20 bg-primary-900/10 dark:border-primary-100/20 dark:bg-primary-100/10" />
+        {/* Lanyard Slot Notch */}
+        <div className="flex justify-center pt-2.5 pb-1">
+          <div className="h-1.5 w-12 rounded-full bg-brass-400/25 border border-brass-400/35" />
         </div>
 
-        {/* Top Header Ribbon with Emblem */}
-        <div className="relative mt-2 bg-gradient-to-r from-primary-800 via-primary-700 to-primary-900 px-5 py-3.5 text-white shadow-soft">
-          <div className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-brass-400/20 blur-xl" />
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brass-400 to-brass-600 text-white shadow-glow">
-                <BookOpenText className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="font-display text-sm font-bold tracking-wide text-brass-200">
-                  TAHFEEZ-UL-QURAN
-                </h3>
-                <p className="text-[9px] uppercase tracking-widest text-primary-200/80">
-                  Official Student ID
-                </p>
-              </div>
+        {/* Header Ribbon */}
+        <div className="px-5 pt-2 pb-3 flex items-center justify-between border-b border-brass-400/25">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brass-400 to-brass-600 text-[#14332D] font-bold shadow-md">
+              <BookOpen className="h-5 w-5" />
             </div>
-            <span className="rounded-full bg-brass-500/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-brass-300 border border-brass-400/30">
-              {student.program}
-            </span>
+            <div>
+              <h3 className="font-serif text-xs font-bold tracking-widest text-[#F5E8C7]">
+                TAHFEEZ-UL-QURAN
+              </h3>
+              <p className="text-[8px] uppercase tracking-widest text-[#A6C9C0] font-semibold">
+                Official Student Identity Card
+              </p>
+            </div>
           </div>
+
+          <span className="rounded-full bg-gradient-to-r from-brass-400 to-brass-500 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#14332D] shadow-sm">
+            {student.program}
+          </span>
         </div>
 
         {/* Card Body */}
-        <div className="p-5">
-          <div className="flex items-start gap-4">
-            {/* Student Avatar / Photo Box */}
-            <div className="relative flex flex-col items-center">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-2 border-brass-400/40 bg-gradient-to-tr from-primary-700 to-primary-600 font-display text-2xl font-bold text-brass-200 shadow-soft">
+        <div className="p-5 space-y-3.5">
+          {/* Profile Row: Avatar & Name */}
+          <div className="flex items-center gap-4">
+            <div className="relative shrink-0">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-brass-300 bg-gradient-to-br from-brass-400 via-brass-500 to-brass-600 font-serif text-2xl font-extrabold text-[#14332D] shadow-lg">
                 {student.name.charAt(0).toUpperCase()}
               </div>
-              <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                <ShieldCheck className="h-3 w-3" /> Active
-              </span>
             </div>
 
-            {/* Student Identity Information */}
-            <div className="min-w-0 flex-1 space-y-1">
-              <h4 className="font-display text-base font-bold text-ink dark:text-primary-50 line-clamp-2 leading-tight">
+            <div className="min-w-0 flex-1">
+              <h4 className="font-serif text-xl font-bold text-white tracking-wide leading-tight break-words">
                 {student.name}
               </h4>
-              <div className="pt-1 space-y-1">
-                <div>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-ink/40 dark:text-primary-100/40">
-                    Student ID
-                  </span>
-                  <p className="font-mono text-xs font-bold text-primary-700 dark:text-primary-300">
-                    {student.id}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-ink/40 dark:text-primary-100/40">
-                    ITS Number
-                  </span>
-                  <p className="font-mono text-xs font-bold text-brass-700 dark:text-brass-300">
-                    {student.its}
-                  </p>
-                </div>
-              </div>
             </div>
           </div>
 
-          {/* Quick Hifz Status Strip */}
-          <div className="mt-4 rounded-xl border border-primary-900/10 bg-primary-900/[0.03] p-2.5 dark:border-primary-100/10 dark:bg-primary-100/[0.03]">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-ink/60 dark:text-primary-100/60 font-medium">Hifz Progress</span>
-              <span className="font-mono font-bold text-primary-700 dark:text-primary-300">
-                {completedCount} / 30 Juz
+          {/* Details Dual Box */}
+          <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-brass-400/30 bg-black/25 p-3 backdrop-blur-xs">
+            <div>
+              <span className="text-[9px] font-bold uppercase tracking-wider text-[#A6C9C0] block">
+                Student ID
               </span>
+              <p className="font-mono text-xs font-extrabold text-white mt-0.5">
+                {student.id}
+              </p>
             </div>
-            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-primary-900/[0.06] dark:bg-primary-100/10">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-primary-500 to-brass-400"
-                style={{ width: `${Math.round((completedCount / 30) * 100)}%` }}
-              />
-            </div>
-            <div className="mt-1 flex justify-between text-[10px] text-ink/45 dark:text-primary-100/45">
-              <span>{marhala.text}</span>
-              <span>{Math.round((completedCount / 30) * 100)}% Complete</span>
+            <div>
+              <span className="text-[9px] font-bold uppercase tracking-wider text-[#A6C9C0] block">
+                ITS Number
+              </span>
+              <p className="font-mono text-xs font-extrabold text-brass-300 mt-0.5">
+                {student.its}
+              </p>
             </div>
           </div>
 
-          {/* Bottom Card Footer: QR Code & Verification Watermark */}
-          <div className="mt-4 flex items-center justify-between border-t border-primary-900/[0.06] pt-3 dark:border-primary-100/[0.08]">
-            <div className="space-y-0.5">
-              <p className="text-[10px] font-semibold text-ink/60 dark:text-primary-100/60">
-                Phone: {student.mobile}
-              </p>
-              <p className="text-[9px] text-ink/40 dark:text-primary-100/40">
-                Issued by Tahfeez Management
-              </p>
-            </div>
-
+          {/* Prominent Large QR Code Container */}
+          <div className="rounded-2xl border-2 border-brass-400/80 bg-white p-4 shadow-xl flex items-center justify-center">
             {qrCodeUrl ? (
-              <div className="rounded-lg border border-primary-900/10 bg-white p-1 shadow-sm dark:border-primary-100/10">
-                <img src={qrCodeUrl} alt="Student QR Code" className="h-12 w-12" />
-              </div>
+              <img
+                src={qrCodeUrl}
+                alt="QR Code"
+                className="w-38 h-38 rounded-xl object-contain"
+                style={{ width: '152px', height: '152px' }}
+              />
             ) : (
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary-900/5 text-ink/40">
-                <QrCode className="h-6 w-6" />
+              <div className="flex h-38 w-38 items-center justify-center rounded-xl bg-gray-100 text-gray-400">
+                <QrCode className="h-10 w-10" />
               </div>
             )}
+          </div>
+
+          {/* Footer Bar: Phone Number */}
+          <div className="pt-2 text-center border-t border-brass-400/20">
+            <p className="text-[11px] font-medium text-[#D1E5E0]">
+              Phone: <span className="font-mono font-semibold">{student.mobile || '—'}</span>
+            </p>
           </div>
         </div>
       </motion.div>
 
-      {/* Action Button for Print */}
+      {/* Action Buttons: Print & Download PNG */}
       {showActions && (
-        <div className="mt-3 flex gap-2 print:hidden">
+        <div className="mt-4 flex items-center gap-2.5 print:hidden">
+          <button
+            onClick={handleDownloadImage}
+            disabled={downloading}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-brass-400/60 bg-white px-4 py-2 text-xs font-bold text-[#14332D] shadow-sm hover:bg-brass-50 dark:border-brass-400/40 dark:bg-primary-800 dark:text-brass-300 dark:hover:bg-primary-750 transition-all active:scale-95"
+          >
+            <Download className="h-3.5 w-3.5 text-brass-600 dark:text-brass-400" />
+            {downloading ? 'Exporting...' : 'Download ID'}
+          </button>
+
           <button
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-primary-900/12 bg-white px-3.5 py-1.5 text-xs font-semibold text-ink shadow-sm hover:bg-primary-900/[0.04] dark:border-primary-100/15 dark:bg-primary-800 dark:text-primary-50 dark:hover:bg-primary-750 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-primary-900/15 bg-white px-4 py-2 text-xs font-bold text-ink shadow-sm hover:bg-primary-900/5 dark:border-primary-100/15 dark:bg-primary-800 dark:text-primary-50 dark:hover:bg-primary-750 transition-all active:scale-95"
           >
             <Printer className="h-3.5 w-3.5 text-primary-600 dark:text-brass-400" />
-            Print ID Card
+            Print ID
           </button>
         </div>
       )}

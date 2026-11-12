@@ -128,8 +128,8 @@ export function MusaedenRegister() {
                     <SelectValue placeholder="Select gender" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Male">Male (Bhai)</SelectItem>
-                    <SelectItem value="Female">Female (Ben)</SelectItem>
+                    <SelectItem value="Male">Male</SelectItem>
+                    <SelectItem value="Female">Female</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -163,7 +163,7 @@ export function MusaedenRegister() {
             </div>
 
             <div className="pt-4 border-t border-primary-900/[0.06] dark:border-primary-100/[0.08]">
-              <Button type="submit" variant="brass" className="w-full shadow-glow" disabled={submitting}>
+              <Button type="submit" variant="brass" className="w-full shadow-soft" disabled={submitting}>
                 {submitting ? 'Registering...' : 'Register as Musaed'}
               </Button>
             </div>

@@ -37,14 +37,11 @@ export function MusaedenCredentialCard({ musaed, onDone }: { musaed: Musaeden; o
       transition={{ type: 'spring', stiffness: 240, damping: 22 }}
       className="card-surface mx-auto max-w-lg p-6 sm:p-8 text-center print:shadow-none relative overflow-hidden"
     >
-      <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-brass-400/20 blur-2xl animate-pulse" />
-      <div className="pointer-events-none absolute -left-12 -bottom-12 h-44 w-44 rounded-full bg-primary-500/15 blur-2xl" />
-
       <motion.div
         initial={{ rotate: -20, scale: 0.5 }}
         animate={{ rotate: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 300, damping: 15 }}
-        className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-brass-500 via-primary-600 to-primary-700 text-white shadow-glow"
+        className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-brass-500 via-primary-600 to-primary-700 text-white shadow-soft"
       >
         <UserCheck className="h-8 w-8 text-brass-100" />
       </motion.div>
@@ -85,7 +82,7 @@ export function MusaedenCredentialCard({ musaed, onDone }: { musaed: Musaeden; o
         <Button variant="outline" className="flex-1" onClick={handlePrint}>
           <Printer className="h-4 w-4" /> Print
         </Button>
-        <Button variant="brass" className="flex-1 shadow-glow" onClick={handleCopy}>
+        <Button variant="brass" className="flex-1 shadow-soft" onClick={handleCopy}>
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied ? 'Copied' : 'Copy Credentials'}
         </Button>

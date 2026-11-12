@@ -1,20 +1,64 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Trophy, Medal, Award, Crown, Sparkles, BookOpen, ChevronRight, Search, Flame } from 'lucide-react'
+import { Trophy, Medal, Award, Crown, Sparkles, BookOpen, ChevronRight, Search, Flame, CalendarCheck, CheckCircle2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import type { Student } from '@/types'
+import type { Student, AttendanceRecord } from '@/types'
 import { getMarhalaStatus } from '@/lib/quran'
+import { db } from '@/lib/db'
 
 interface HifzLeaderboardProps {
   students: Student[]
 }
 
+type SortCriteria = 'attendance' | 'hifz' | 'combined'
+
 export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
   const [filterProgram, setFilterProgram] = useState<'All' | 'Tahfeez' | 'Taiseer' | 'Atfaal'>('All')
+  const [sortBy, setSortBy] = useState<SortCriteria>('attendance')
   const [search, setSearch] = useState('')
   const [viewLimit, setViewLimit] = useState<number>(10)
+  const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([])
+  const [loadingAtt, setLoadingAtt] = useState<boolean>(true)
 
-  // Rank active students with completed Juz
+  // Fetch attendance records to compute live attendance counts per student
+  useEffect(() => {
+    let mounted = true
+    async function loadAttendance() {
+      try {
+        const records = await db.getAllAttendance()
+        if (mounted) {
+          setAttendanceRecords(records)
+        }
+      } catch (err) {
+        console.error('Failed to load attendance for leaderboard:', err)
+      } finally {
+        if (mounted) setLoadingAtt(false)
+      }
+    }
+    loadAttendance()
+    return () => {
+      mounted = false
+    }
+  }, [])
+
+  // Map of studentId -> { total: number, present: number, late: number, excused: number, percentage: number }
+  const attendanceStats = useMemo(() => {
+    const map = new Map<string, { total: number; present: number; late: number; excused: number }>()
+
+    for (const rec of attendanceRecords) {
+      if (rec.userType !== 'student') continue
+      const current = map.get(rec.userId) || { total: 0, present: 0, late: 0, excused: 0 }
+      current.total += 1
+      if (rec.status === 'Present') current.present += 1
+      else if (rec.status === 'Late') current.late += 1
+      else if (rec.status === 'Excused') current.excused += 1
+      map.set(rec.userId, current)
+    }
+
+    return map
+  }, [attendanceRecords])
+
+  // Rank active students according to criteria (defaults to Attendance)
   const rankedStudents = useMemo(() => {
     let list = students.filter((s) => s.status === 'active')
 
@@ -33,12 +77,28 @@ export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
     }
 
     return [...list].sort((a, b) => {
-      const countA = a.completedJuz?.length || 0
-      const countB = b.completedJuz?.length || 0
-      if (countB !== countA) return countB - countA
-      return a.name.localeCompare(b.name)
+      const attA = attendanceStats.get(a.id)?.present || 0
+      const attB = attendanceStats.get(b.id)?.present || 0
+      const juzA = a.completedJuz?.length || 0
+      const juzB = b.completedJuz?.length || 0
+
+      if (sortBy === 'attendance') {
+        if (attB !== attA) return attB - attA
+        if (juzB !== juzA) return juzB - juzA
+        return a.name.localeCompare(b.name)
+      } else if (sortBy === 'hifz') {
+        if (juzB !== juzA) return juzB - juzA
+        if (attB !== attA) return attB - attA
+        return a.name.localeCompare(b.name)
+      } else {
+        // Combined score: (present * 2) + (juzCount * 5)
+        const scoreA = (attA * 2) + (juzA * 5)
+        const scoreB = (attB * 2) + (juzB * 5)
+        if (scoreB !== scoreA) return scoreB - scoreA
+        return a.name.localeCompare(b.name)
+      }
     })
-  }, [students, filterProgram, search])
+  }, [students, filterProgram, search, sortBy, attendanceStats])
 
   const top3 = rankedStudents.slice(0, 3)
   const displayList = rankedStudents.slice(0, viewLimit)
@@ -65,32 +125,70 @@ export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
       <div className="relative border-b border-primary-900/[0.06] dark:border-primary-100/[0.08] p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brass-400 to-brass-600 text-white shadow-glow">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brass-500 to-brass-600 text-white shadow-soft">
               <Trophy className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-display text-xl font-bold text-ink dark:text-primary-50">
-                  Hifz-ul-Quran Leaderboard
+                  Tahfeez Leaderboard
                 </h3>
                 <span className="inline-flex items-center gap-1 rounded-full bg-brass-400/15 px-2.5 py-0.5 text-xs font-semibold text-brass-700 dark:text-brass-300">
                   <Sparkles className="h-3 w-3" /> Live Standings
                 </span>
               </div>
               <p className="mt-0.5 text-xs text-ink/55 dark:text-primary-100/55">
-                Recognizing students leading in completed Juz memorization
+                Recognizing students ranked by attendance consistency and Quran memorization
               </p>
             </div>
           </div>
 
-          {/* Program Filters & Search */}
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Ranking Mode Toggle + Program Filters & Search */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Sorting Criteria Tabs */}
+            <div className="flex rounded-xl bg-primary-900/[0.06] p-1 dark:bg-primary-100/[0.08]">
+              <button
+                onClick={() => setSortBy('attendance')}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                  sortBy === 'attendance'
+                    ? 'bg-primary-600 text-white shadow-sm'
+                    : 'text-ink/65 hover:text-ink dark:text-primary-100/70 dark:hover:text-primary-50'
+                }`}
+              >
+                <CalendarCheck className="h-3.5 w-3.5" />
+                By Attendance
+              </button>
+              <button
+                onClick={() => setSortBy('hifz')}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                  sortBy === 'hifz'
+                    ? 'bg-primary-600 text-white shadow-sm'
+                    : 'text-ink/65 hover:text-ink dark:text-primary-100/70 dark:hover:text-primary-50'
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                By Hifz
+              </button>
+              <button
+                onClick={() => setSortBy('combined')}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                  sortBy === 'combined'
+                    ? 'bg-primary-600 text-white shadow-sm'
+                    : 'text-ink/65 hover:text-ink dark:text-primary-100/70 dark:hover:text-primary-50'
+                }`}
+              >
+                <Flame className="h-3.5 w-3.5 text-brass-400" />
+                Combined
+              </button>
+            </div>
+
+            {/* Program Filters */}
             <div className="flex rounded-xl bg-primary-900/[0.04] p-1 dark:bg-primary-100/[0.05]">
               {(['All', 'Tahfeez', 'Taiseer', 'Atfaal'] as const).map((prog) => (
                 <button
                   key={prog}
                   onClick={() => setFilterProgram(prog)}
-                  className={`rounded-lg px-3 py-1 text-xs font-medium transition-all ${
+                  className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
                     filterProgram === prog
                       ? 'bg-white text-ink shadow-sm dark:bg-primary-700 dark:text-primary-50'
                       : 'text-ink/60 hover:text-ink dark:text-primary-100/60 dark:hover:text-primary-50'
@@ -123,6 +221,7 @@ export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
               if (!student) return null
               const juzCount = student.completedJuz?.length || 0
               const marhala = getMarhalaStatus(student.completedJuz)
+              const att = attendanceStats.get(student.id) || { total: 0, present: 0, late: 0, excused: 0 }
               const isFirst = rank === 1
 
               return (
@@ -131,7 +230,7 @@ export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
                   whileHover={{ y: -3 }}
                   className={`relative flex flex-col items-center rounded-2xl border p-5 text-center transition-all ${
                     isFirst
-                      ? 'border-brass-400/40 bg-gradient-to-b from-brass-400/15 via-white/80 to-white/60 dark:from-brass-500/15 dark:via-primary-800/80 dark:to-primary-800/40 shadow-glow sm:order-2 sm:-translate-y-2'
+                      ? 'border-brass-400/40 bg-gradient-to-b from-brass-400/15 via-white/80 to-white/60 dark:from-brass-500/15 dark:via-primary-800/80 dark:to-primary-800/40 shadow-md sm:order-2 sm:-translate-y-2'
                       : rank === 2
                         ? 'border-slate-300/40 bg-white/60 dark:border-slate-600/30 dark:bg-primary-800/40 sm:order-1'
                         : 'border-amber-700/20 bg-white/60 dark:border-amber-700/20 dark:bg-primary-800/40 sm:order-3'
@@ -142,7 +241,7 @@ export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
                     <div
                       className={`flex h-14 w-14 items-center justify-center rounded-2xl shadow-soft font-display font-bold text-xl ${
                         isFirst
-                          ? 'bg-gradient-to-tr from-brass-400 to-brass-500 text-white shadow-glow'
+                          ? 'bg-gradient-to-tr from-brass-500 to-brass-600 text-white shadow-soft'
                           : rank === 2
                             ? 'bg-gradient-to-tr from-slate-200 to-slate-400 text-slate-800 dark:from-slate-600 dark:to-slate-700 dark:text-slate-100'
                             : 'bg-gradient-to-tr from-amber-600/80 to-amber-700 text-amber-50'
@@ -177,25 +276,17 @@ export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
                     ITS: {student.its}
                   </p>
 
-                  <div className="mt-3 flex items-center gap-1.5 rounded-full bg-primary-900/[0.04] px-3 py-1 text-xs dark:bg-primary-100/[0.06]">
-                    <Flame className="h-3.5 w-3.5 text-brass-500" />
-                    <span className="font-bold text-ink dark:text-primary-50">
-                      {juzCount}
-                    </span>
-                    <span className="text-ink/60 dark:text-primary-100/60">/ 30 Juz</span>
+                  {/* Attendance Stats Pill */}
+                  <div className="mt-3 flex items-center gap-2 rounded-full bg-primary-600/10 px-3 py-1 text-xs font-bold text-primary-700 dark:text-primary-300">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span>{att.present} Days Present</span>
                   </div>
 
-                  {/* Progress bar */}
-                  <div className="mt-3 w-full">
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-primary-900/[0.06] dark:bg-primary-100/10">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-primary-500 to-brass-400"
-                        style={{ width: `${Math.round((juzCount / 30) * 100)}%` }}
-                      />
-                    </div>
-                    <span className="mt-1 block text-[10px] font-medium text-ink/50 dark:text-primary-100/50">
-                      {marhala.text}
-                    </span>
+                  {/* Hifz count */}
+                  <div className="mt-2 flex items-center gap-1.5 text-xs text-ink/65 dark:text-primary-100/65 font-medium">
+                    <BookOpen className="h-3.5 w-3.5 text-brass-500" />
+                    <span>{juzCount} / 30 Juz</span>
+                    <span className="text-[10px] text-ink/40 dark:text-primary-100/40">• {marhala.text}</span>
                   </div>
                 </motion.div>
               )
@@ -219,6 +310,7 @@ export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
                   <th className="pb-3 pl-3">Rank</th>
                   <th className="pb-3">Student</th>
                   <th className="pb-3">Program</th>
+                  <th className="pb-3">Attendance</th>
                   <th className="pb-3">Hifz Progress</th>
                   <th className="pb-3">Marhala Status</th>
                   <th className="pb-3 pr-3 text-right">Details</th>
@@ -231,6 +323,7 @@ export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
                     const juzCount = student.completedJuz?.length || 0
                     const percent = Math.round((juzCount / 30) * 100)
                     const marhala = getMarhalaStatus(student.completedJuz)
+                    const att = attendanceStats.get(student.id) || { total: 0, present: 0, late: 0, excused: 0 }
 
                     return (
                       <motion.tr
@@ -278,9 +371,24 @@ export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
                           </span>
                         </td>
 
+                        {/* Attendance Count */}
+                        <td className="py-3">
+                          <div className="flex items-center gap-1.5">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-primary-600/15 px-2.5 py-0.5 text-xs font-bold text-primary-700 dark:text-primary-300">
+                              <CheckCircle2 className="h-3 w-3" />
+                              {att.present} Days
+                            </span>
+                            {att.late > 0 && (
+                              <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                                ({att.late} Late)
+                              </span>
+                            )}
+                          </div>
+                        </td>
+
                         {/* Juz Progress Bar */}
                         <td className="py-3">
-                          <div className="w-36 sm:w-48">
+                          <div className="w-32 sm:w-40">
                             <div className="flex items-center justify-between text-xs mb-1">
                               <span className="font-mono font-bold text-ink dark:text-primary-50">
                                 {juzCount} / 30 Juz

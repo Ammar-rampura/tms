@@ -92,8 +92,12 @@ export function StudentRegister() {
     if (valid) setStep((s) => Math.min(s + 1, steps.length - 1))
   }
 
-  function goBack() {
-    setStep((s) => Math.max(s - 1, 0))
+  function handleBackAction() {
+    if (step > 0) {
+      setStep((s) => s - 1)
+    } else {
+      navigate('/login')
+    }
   }
 
   async function onSubmit(values: FormValues) {
@@ -288,7 +292,7 @@ export function StudentRegister() {
             </AnimatePresence>
 
             <div className="mt-8 flex items-center justify-between">
-              <Button type="button" variant="outline" onClick={goBack} disabled={step === 0}>
+              <Button type="button" variant="outline" onClick={handleBackAction}>
                 <ArrowLeft className="h-4 w-4" /> Back
               </Button>
               {step < steps.length - 1 ? (

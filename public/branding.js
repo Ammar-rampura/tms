@@ -39,15 +39,17 @@
       '.ats-ring{stroke-dashoffset:0;}.ats-a,.ats-word span,.ats-tag{opacity:1;transform:none;}' +
       '.ats-bar{display:none;}#ats-splash{transition:opacity .25s ease-out;}' +
     '}' +
-    '.ats-credit{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;width:fit-content;max-width:92vw;margin:2.25rem auto .25rem;padding:8px 16px;border-radius:22px;border:1px solid transparent;font-family:\'Inter\',\'DM Sans\',sans-serif;font-size:12px;line-height:1.4;text-decoration:none;text-align:center;transition:background .2s,color .2s,border-color .2s;}' +
+    '.ats-credit{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;width:fit-content;max-width:92vw;padding:6px 14px;border-radius:20px;border:1px solid rgba(0,0,0,0.06);font-family:\'Inter\',\'DM Sans\',sans-serif;font-size:11px;line-height:1.4;text-decoration:none;text-align:center;backdrop-filter:blur(8px);background:rgba(255,255,255,0.75);box-shadow:0 4px 12px rgba(0,0,0,0.06);transition:background .2s,color .2s,border-color .2s;}' +
     '.ats-credit strong{font-weight:600;}' +
-    '.ats-credit svg{width:14px;height:14px;flex-shrink:0;}' +
-    '.ats-on-dark{color:rgba(255,255,255,.5);}' +
+    '.ats-credit svg{width:13px;height:13px;flex-shrink:0;}' +
+    '.ats-on-dark{background:rgba(10,25,23,0.85);border-color:rgba(255,255,255,0.1);color:rgba(255,255,255,.6);}' +
     '.ats-on-dark strong{color:#B08D3E;}' +
     '.ats-on-dark svg{fill:#25d366;}' +
-    '.ats-on-dark:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.8);}' +
-    '.ats-on-light{color:#1B2422; opacity: 0.8;}' +
+    '.ats-on-dark:hover{background:rgba(10,25,23,0.95);border-color:rgba(176,141,62,0.4);color:rgba(255,255,255,.9);}' +
+    '.ats-on-light{background:rgba(255,255,255,0.85);color:#1B2422;border-color:rgba(0,0,0,0.08);}' +
     '.ats-on-light strong{color:#8E6F2F;}' +
+    '.ats-on-light svg{fill:#25d366;}' +
+    '.ats-on-light:hover{background:rgba(255,255,255,0.95);border-color:rgba(142,111,47,0.3);}'
     '.ats-on-light svg{fill:#1faa53;}' +
     '.ats-on-light:hover{background:rgba(27,36,34,.04);border-color:#D2E4DF;color:#1B2422; opacity: 1;}' +
     '@media print{#ats-splash,.ats-credit{display:none!important;}}';
@@ -90,6 +92,8 @@
   /* ── footer credit → WhatsApp ── */
   function addCredit() {
     if (document.getElementById('ats-credit')) return;
+    var path = window.location.pathname.toLowerCase();
+    if (path === '' || path === '/' || path.indexOf('login') !== -1) return;
 
     // pick light/dark styling from the page's own background
     var dark = true;

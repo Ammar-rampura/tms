@@ -9,6 +9,8 @@ import { JanabStudents } from '@/pages/janab/JanabStudents'
 import { JanabStudentProfile } from '@/pages/janab/JanabStudentProfile'
 import { JanabFees } from '@/pages/janab/JanabFees'
 import { JanabLeaderboard } from '@/pages/janab/JanabLeaderboard'
+import { JanabMusaeden } from '@/pages/janab/JanabMusaeden'
+import { JanabAttendance } from '@/pages/janab/JanabAttendance'
 import { AccountsLayout } from '@/pages/accounts/AccountsLayout'
 import { AccountsOverview } from '@/pages/accounts/AccountsOverview'
 import { MusaedenRegister } from '@/pages/musaeden/MusaedenRegister'
@@ -26,7 +28,10 @@ function App() {
 
         {/* Student Portal */}
         <Route element={<ProtectedRoute allow={['student']} />}>
-          <Route path="/student" element={<StudentDashboard />} />
+          <Route path="/student" element={<StudentDashboard tab="dashboard" />} />
+          <Route path="/student/attendance" element={<StudentDashboard tab="attendance" />} />
+          <Route path="/student/quran" element={<StudentDashboard tab="quran" />} />
+          <Route path="/student/fees" element={<StudentDashboard tab="fees" />} />
         </Route>
 
         {/* Musaeden Portal (Quran Listeners) */}
@@ -40,8 +45,10 @@ function App() {
             <Route index element={<JanabOverview />} />
             <Route path="students" element={<JanabStudents />} />
             <Route path="students/:id" element={<JanabStudentProfile />} />
+            <Route path="musaeden" element={<JanabMusaeden />} />
             <Route path="fees" element={<JanabFees />} />
             <Route path="leaderboard" element={<JanabLeaderboard />} />
+            <Route path="attendance" element={<JanabAttendance />} />
           </Route>
         </Route>
 

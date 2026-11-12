@@ -1,4 +1,4 @@
-import type { PaymentRecord, RegistrationInput, Student, FeeRecord, PaymentResult, PaymentResultRecord, Musaeden, MusaedenRegistrationInput } from '@/types'
+import type { PaymentRecord, RegistrationInput, Student, FeeRecord, PaymentResult, PaymentResultRecord, Musaeden, MusaedenRegistrationInput, AttendanceRecord } from '@/types'
 import { supabase } from '@/lib/supabase'
 import bcrypt from 'bcryptjs'
 
@@ -481,6 +481,240 @@ export const db = {
       handleDbError(err, 'updating musaeden password')
     }
   },
+
+  async updateMusaeden(id: string, patch: Partial<Omit<Musaeden, 'id' | 'password'>>): Promise<Musaeden> {
+    try {
+      const updateData: Record<string, any> = {
+        updated_at: new Date().toISOString(),
+      }
+
+      if (patch.name !== undefined) updateData.name = patch.name
+      if (patch.its !== undefined) updateData.its = patch.its
+      if (patch.gender !== undefined) updateData.gender = patch.gender
+      if (patch.mobile !== undefined) updateData.mobile = patch.mobile
+      if (patch.email !== undefined) updateData.email = patch.email || null
+      if (patch.address !== undefined) updateData.address = patch.address || null
+      if (patch.status !== undefined) updateData.status = patch.status
+
+      const { data, error } = await supabase
+        .from('musaeden')
+        .update(updateData)
+        .eq('id', id)
+        .select()
+        .single()
+
+      if (error) handleDbError(error, 'updating musaeden details')
+      return databaseToMusaeden(data as DatabaseMusaeden)
+    } catch (err) {
+      if (err instanceof Error) throw err
+      handleDbError(err, 'updating musaeden details')
+    }
+  },
+
+
+  async markAttendance(data: {
+    userType: 'student' | 'musaeden'
+    userId: string
+    name: string
+    its: string
+    status?: 'Present' | 'Late' | 'Excused'
+    notes?: string
+  }): Promise<{ record: AttendanceRecord; isDuplicate: boolean }> {
+    try {
+      const now = new Date()
+      const dateStr = now.toISOString().split('T')[0]
+      const timeStr = now.toTimeString().split(' ')[0]
+
+      // Check if already marked for today
+      const { data: existing, error: checkError } = await supabase
+        .from('attendance')
+        .select('*')
+        .eq('user_id', data.userId)
+        .eq('date', dateStr)
+        .maybeSingle()
+
+      if (checkError && checkError.code !== 'PGRST116') {
+        handleDbError(checkError, 'checking today attendance')
+      }
+
+      if (existing) {
+        return {
+          record: {
+            id: existing.id,
+            userType: existing.user_type,
+            userId: existing.user_id,
+            name: existing.name,
+            its: existing.its,
+            date: existing.date,
+            time: existing.time,
+            scannedAt: existing.scanned_at,
+            status: existing.status,
+            notes: existing.notes || undefined,
+          },
+          isDuplicate: true,
+        }
+      }
+
+      const insertRow = {
+        user_type: data.userType,
+        user_id: data.userId,
+        name: data.name,
+        its: data.its,
+        date: dateStr,
+        time: timeStr,
+        scanned_at: now.toISOString(),
+        status: data.status || 'Present',
+        notes: data.notes || null,
+      }
+
+      const { data: inserted, error: insertError } = await supabase
+        .from('attendance')
+        .insert(insertRow)
+        .select()
+        .single()
+
+      if (insertError) {
+        handleDbError(insertError, 'recording attendance')
+      }
+
+      return {
+        record: {
+          id: inserted.id,
+          userType: inserted.user_type,
+          userId: inserted.user_id,
+          name: inserted.name,
+          its: inserted.its,
+          date: inserted.date,
+          time: inserted.time,
+          scannedAt: inserted.scanned_at,
+          status: inserted.status,
+          notes: inserted.notes || undefined,
+        },
+        isDuplicate: false,
+      }
+    } catch (err) {
+      if (err instanceof Error) throw err
+      handleDbError(err, 'marking attendance')
+    }
+  },
+
+  async getAttendanceByDate(dateStr?: string): Promise<AttendanceRecord[]> {
+    try {
+      const targetDate = dateStr || new Date().toISOString().split('T')[0]
+      const { data, error } = await supabase
+        .from('attendance')
+        .select('*')
+        .eq('date', targetDate)
+        .order('scanned_at', { ascending: false })
+
+      if (error && error.code !== 'PGRST205') {
+        handleDbError(error, 'fetching attendance by date')
+      }
+
+      return (data || []).map((row) => ({
+        id: row.id,
+        userType: row.user_type,
+        userId: row.user_id,
+        name: row.name,
+        its: row.its,
+        date: row.date,
+        time: row.time,
+        scannedAt: row.scanned_at,
+        status: row.status,
+        notes: row.notes || undefined,
+      }))
+    } catch (err) {
+      if (err instanceof Error) throw err
+      handleDbError(err, 'fetching attendance records')
+      return []
+    }
+  },
+
+  async getAllAttendance(): Promise<AttendanceRecord[]> {
+    try {
+      const { data, error } = await supabase
+        .from('attendance')
+        .select('*')
+        .order('date', { ascending: false })
+
+      if (error && error.code !== 'PGRST205') {
+        handleDbError(error, 'fetching all attendance records')
+      }
+
+      return (data || []).map((row) => ({
+        id: row.id,
+        userType: row.user_type,
+        userId: row.user_id,
+        name: row.name,
+        its: row.its,
+        date: row.date,
+        time: row.time,
+        scannedAt: row.scanned_at,
+        status: row.status,
+        notes: row.notes || undefined,
+      }))
+    } catch (err) {
+      if (err instanceof Error) throw err
+      handleDbError(err, 'fetching all attendance records')
+      return []
+    }
+  },
+
+  async getStudentAttendance(studentId: string): Promise<AttendanceRecord[]> {
+    try {
+      const { data, error } = await supabase
+        .from('attendance')
+        .select('*')
+        .eq('user_id', studentId)
+        .order('date', { ascending: false })
+
+      if (error && error.code !== 'PGRST205') {
+        handleDbError(error, 'fetching student attendance history')
+      }
+
+      return (data || []).map((row) => ({
+        id: row.id,
+        userType: row.user_type,
+        userId: row.user_id,
+        name: row.name,
+        its: row.its,
+        date: row.date,
+        time: row.time,
+        scannedAt: row.scanned_at,
+        status: row.status,
+        notes: row.notes || undefined,
+      }))
+    } catch (err) {
+      if (err instanceof Error) throw err
+      handleDbError(err, 'fetching student attendance history')
+      return []
+    }
+  },
+
+  async deleteAttendanceRecord(id: string): Promise<void> {
+    try {
+      const { error } = await supabase.from('attendance').delete().eq('id', id)
+      if (error) handleDbError(error, 'deleting attendance record')
+    } catch (err) {
+      if (err instanceof Error) throw err
+      handleDbError(err, 'deleting attendance record')
+    }
+  },
+
+  async deleteMusaeden(id: string): Promise<void> {
+    try {
+      const { error } = await supabase
+        .from('musaeden')
+        .delete()
+        .eq('id', id)
+
+      if (error) handleDbError(error, 'deleting musaeden')
+    } catch (err) {
+      if (err instanceof Error) throw err
+      handleDbError(err, 'deleting musaeden')
+    }
+  },
+
 
   async authenticateStudent(id: string, password: string): Promise<Student | null> {
     try {

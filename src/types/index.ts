@@ -153,3 +153,16 @@ export interface MusaedenRegistrationInput {
   email?: string
   address?: string
 }
+
+export interface AttendanceRecord {
+  id: string
+  userType: 'student' | 'musaeden'
+  userId: string
+  name: string
+  its: string
+  date: string      // YYYY-MM-DD
+  time: string      // HH:MM:SS
+  scannedAt: string // ISO timestamp
+  status: 'Present' | 'Late' | 'Excused'
+  notes?: string
+}

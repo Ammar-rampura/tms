@@ -8,6 +8,7 @@ import {
   LogOut,
   KeyRound,
   ChevronRight,
+  CreditCard,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useNavigate } from 'react-router-dom'
@@ -20,6 +21,7 @@ import { Label } from '@/components/ui/input'
 import { ChangePasswordDialog } from '@/components/ChangePasswordDialog'
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { MARAHIL, getMarhalaStatus } from '@/lib/quran'
+import { MusaedenIdCard } from '@/components/MusaedenIdCard'
 
 export function MusaedenDashboard() {
   const { user, logout } = useAuth()
@@ -28,6 +30,7 @@ export function MusaedenDashboard() {
   const [students, setStudents] = useState<Student[]>([])
   const [loading, setLoading] = useState(true)
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false)
+  const [idCardOpen, setIdCardOpen] = useState(false)
 
   // Filtering & search
   const [query, setQuery] = useState('')
@@ -119,6 +122,9 @@ export function MusaedenDashboard() {
 
         <div className="flex items-center gap-3">
           <DarkModeToggle />
+          <Button variant="outline" size="sm" onClick={() => setIdCardOpen(true)} className="border-brass-400/40 text-brass-700 dark:text-brass-300">
+            <CreditCard className="h-4 w-4" /> <span className="hidden sm:inline">My ID Card</span>
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setPasswordDialogOpen(true)}>
             <KeyRound className="h-4 w-4" /> <span className="hidden sm:inline">Change Password</span>
           </Button>
@@ -404,6 +410,21 @@ export function MusaedenDashboard() {
       </Dialog>
 
       <ChangePasswordDialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen} />
+
+      {/* Musaed ID Card Modal */}
+      <Dialog open={idCardOpen} onOpenChange={setIdCardOpen}>
+        <DialogContent className="max-w-md p-6 flex flex-col items-center justify-center">
+          <DialogTitle className="sr-only">Musaed ID Card</DialogTitle>
+          <DialogDescription className="sr-only">
+            Digital ID Card and Attendance QR
+          </DialogDescription>
+          {musaed && (
+            <div className="flex flex-col items-center">
+              <MusaedenIdCard musaed={musaed} />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

@@ -1,11 +1,15 @@
 import { NavLink } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/context/AuthContext'
-import { janabItems, accountsItems } from './Sidebar'
+import { janabItems, accountsItems, studentItems } from './Sidebar'
 
 export function BottomNav() {
   const { user } = useAuth()
-  const items = user?.role === 'janab' ? janabItems : accountsItems
+  const items = user?.role === 'janab' 
+    ? janabItems 
+    : user?.role === 'student' 
+      ? studentItems 
+      : accountsItems
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-primary-900/[0.06] bg-paper/90 px-2 pb-safe pt-2 backdrop-blur-xl dark:border-primary-100/10 dark:bg-primary-900/90 md:hidden">

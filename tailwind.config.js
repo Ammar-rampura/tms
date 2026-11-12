@@ -39,7 +39,7 @@ export default {
       boxShadow: {
         soft: '0 2px 8px rgba(23, 56, 50, 0.06), 0 8px 24px rgba(23, 56, 50, 0.06)',
         card: '0 1px 2px rgba(23,56,50,0.04), 0 12px 32px -12px rgba(23,56,50,0.18)',
-        glow: '0 0 0 1px rgba(176,141,62,0.25), 0 8px 30px -8px rgba(176,141,62,0.35)',
+        glow: '0 2px 8px rgba(0, 0, 0, 0.2)',
       },
       borderRadius: {
         xl2: '1.25rem',
