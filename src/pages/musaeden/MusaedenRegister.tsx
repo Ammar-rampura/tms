@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { motion } from 'framer-motion'
-import { ArrowLeft, UserCheck, ShieldCheck, MapPin, Mail, Phone, User, Hash } from 'lucide-react'
+import { ArrowLeft, UserCheck, MapPin, Mail, Phone, User, Hash, Calendar, Award, Layers, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input, Label, FieldError } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -13,10 +13,16 @@ import { db } from '@/lib/db'
 import type { Musaeden } from '@/types'
 import { toast } from 'sonner'
 
+const BATCH_OPTIONS = ['Morning', 'Kibar', 'Evening', 'Atfaal'] as const
+
 const schema = z.object({
   name: z.string().min(2, 'Full name is required'),
   its: z.string().regex(/^\d{8}$/, 'ITS number must be exactly 8 digits'),
   gender: z.enum(['Male', 'Female']),
+  age: z.coerce.number().int().min(10, 'Enter a valid age').max(100, 'Enter a valid age'),
+  sanadYear: z.string().min(2, 'Sanad Year is required'),
+  batches: z.array(z.string()).min(1, 'Select at least one batch'),
+  sinceKhidmat: z.string().min(2, 'Since Khidmat (Joining Academic Year) is required'),
   mobile: z.string().regex(/^\d{10}$/, 'Enter a valid 10-digit mobile number'),
   email: z.string().email('Enter a valid email address').optional().or(z.literal('')),
   address: z.string().optional().or(z.literal('')),
@@ -37,11 +43,19 @@ export function MusaedenRegister() {
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { gender: 'Male' },
+    defaultValues: { gender: 'Male', batches: [] },
     mode: 'onBlur',
   })
 
   const gender = watch('gender')
+  const selectedBatches = watch('batches') || []
+
+  function toggleBatch(batch: string) {
+    const next = selectedBatches.includes(batch)
+      ? selectedBatches.filter((b) => b !== batch)
+      : [...selectedBatches, batch]
+    setValue('batches', next, { shouldValidate: true })
+  }
 
   async function onSubmit(values: FormValues) {
     setSubmitting(true)
@@ -50,6 +64,10 @@ export function MusaedenRegister() {
         name: values.name,
         its: values.its,
         gender: values.gender,
+        age: values.age,
+        sanadYear: values.sanadYear,
+        batches: values.batches,
+        sinceKhidmat: values.sinceKhidmat,
         mobile: values.mobile,
         email: values.email || undefined,
         address: values.address || undefined,
@@ -132,6 +150,87 @@ export function MusaedenRegister() {
                     <SelectItem value="Female">Female</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+
+              <div>
+                <Label>Age</Label>
+                <div className="relative">
+                  <User className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ink/35 dark:text-primary-100/35" />
+                  <Input
+                    className="pl-10"
+                    type="number"
+                    min={10}
+                    max={100}
+                    placeholder="e.g. 24"
+                    {...register('age')}
+                    error={!!errors.age}
+                  />
+                </div>
+                <FieldError>{errors.age?.message}</FieldError>
+              </div>
+
+              <div>
+                <Label>Sanad Year</Label>
+                <div className="relative">
+                  <Award className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ink/35 dark:text-primary-100/35" />
+                  <Input
+                    className="pl-10"
+                    placeholder="e.g. 1445 H / 2024"
+                    {...register('sanadYear')}
+                    error={!!errors.sanadYear}
+                  />
+                </div>
+                <FieldError>{errors.sanadYear?.message}</FieldError>
+              </div>
+
+              <div className="sm:col-span-2">
+                <Label>Since Khidmat <span className="text-xs text-ink/50 dark:text-primary-100/50 font-normal">(Joining Academic Year)</span></Label>
+                <div className="relative">
+                  <Calendar className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ink/35 dark:text-primary-100/35" />
+                  <Input
+                    className="pl-10"
+                    placeholder="e.g. 1444 H / 2023"
+                    {...register('sinceKhidmat')}
+                    error={!!errors.sinceKhidmat}
+                  />
+                </div>
+                <FieldError>{errors.sinceKhidmat?.message}</FieldError>
+              </div>
+
+              <div className="sm:col-span-2">
+                <Label className="flex items-center gap-1.5">
+                  <Layers className="h-3.5 w-3.5 text-ink/50 dark:text-primary-100/50" />
+                  <span>Batch <span className="text-xs text-ink/50 dark:text-primary-100/50 font-normal">(Select one or more)</span></span>
+                </Label>
+                <div className="mt-1.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {BATCH_OPTIONS.map((batch) => {
+                    const isSelected = selectedBatches.includes(batch)
+                    return (
+                      <button
+                        key={batch}
+                        type="button"
+                        onClick={() => toggleBatch(batch)}
+                        className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all ${
+                          isSelected
+                            ? 'border-brass-400 bg-brass-500/15 text-brass-700 dark:bg-brass-500/20 dark:text-brass-200 shadow-sm'
+                            : 'border-primary-900/15 dark:border-primary-100/15 bg-transparent text-ink/70 hover:bg-primary-900/[0.04] dark:text-primary-100/70 dark:hover:bg-primary-100/[0.06]'
+                        }`}
+                      >
+                        <span
+                          className={`flex h-4 w-4 items-center justify-center rounded border transition-colors ${
+                            isSelected
+                              ? 'border-brass-500 bg-brass-500 text-primary-900'
+                              : 'border-ink/30 dark:border-primary-100/30'
+                          }`}
+                        >
+                          {isSelected && <Check className="h-3 w-3 stroke-[3]" />}
+                        </span>
+                        <span>{batch}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+                <FieldError>{errors.batches?.message}</FieldError>
               </div>
 
               <div>

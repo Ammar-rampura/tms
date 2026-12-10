@@ -9,6 +9,10 @@ export interface DatabaseMusaeden {
   name: string
   its: string
   gender: 'Male' | 'Female'
+  age?: number | null
+  sanad_year?: string | null
+  batches?: string[] | null
+  since_khidmat?: string | null
   mobile: string
   email?: string | null
   address?: string | null
@@ -24,6 +28,10 @@ function databaseToMusaeden(row: DatabaseMusaeden): Musaeden {
     name: row.name,
     its: row.its,
     gender: row.gender,
+    age: row.age ?? undefined,
+    sanadYear: row.sanad_year ?? undefined,
+    batches: row.batches ?? undefined,
+    sinceKhidmat: row.since_khidmat ?? undefined,
     mobile: row.mobile,
     email: row.email || undefined,
     address: row.address || undefined,
@@ -395,6 +403,10 @@ export const db = {
         name: input.name,
         its: input.its,
         gender: input.gender,
+        age: input.age ?? null,
+        sanad_year: input.sanadYear || null,
+        batches: input.batches && input.batches.length > 0 ? input.batches : null,
+        since_khidmat: input.sinceKhidmat || null,
         mobile: input.mobile,
         email: input.email || null,
         address: input.address || null,
@@ -491,6 +503,10 @@ export const db = {
       if (patch.name !== undefined) updateData.name = patch.name
       if (patch.its !== undefined) updateData.its = patch.its
       if (patch.gender !== undefined) updateData.gender = patch.gender
+      if (patch.age !== undefined) updateData.age = patch.age ?? null
+      if (patch.sanadYear !== undefined) updateData.sanad_year = patch.sanadYear || null
+      if (patch.batches !== undefined) updateData.batches = patch.batches || null
+      if (patch.sinceKhidmat !== undefined) updateData.since_khidmat = patch.sinceKhidmat || null
       if (patch.mobile !== undefined) updateData.mobile = patch.mobile
       if (patch.email !== undefined) updateData.email = patch.email || null
       if (patch.address !== undefined) updateData.address = patch.address || null

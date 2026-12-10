@@ -138,6 +138,10 @@ export interface Musaeden {
   name: string
   its: string
   gender: 'Male' | 'Female'
+  age?: number
+  sanadYear?: string
+  batches?: string[]
+  sinceKhidmat?: string
   mobile: string
   email?: string
   address?: string
@@ -149,6 +153,10 @@ export interface MusaedenRegistrationInput {
   name: string
   its: string
   gender: 'Male' | 'Female'
+  age?: number
+  sanadYear?: string
+  batches?: string[]
+  sinceKhidmat?: string
   mobile: string
   email?: string
   address?: string
