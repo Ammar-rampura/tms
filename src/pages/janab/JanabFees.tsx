@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Wallet, IndianRupee, Users, Download, AlertTriangle, AlertCircle, Filter } from 'lucide-react'
+import { Wallet, IndianRupee, Users, Download, AlertTriangle, AlertCircle, Filter, MessageCircle } from 'lucide-react'
 import { exportToCsv } from '@/lib/export'
 import { SearchBar } from '@/components/SearchBar'
 import { FeeStatusBadge } from '@/components/StatusBadge'
@@ -196,6 +196,40 @@ export function JanabFees() {
     exportToCsv(`janab_fees_${MONTHS[selectedMonth-1]}_${selectedYear}.csv`, data)
   }
 
+  const studentPhoneMap = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const s of students) {
+      const phone = s.mobile || s.fatherMobile || s.motherMobile || ''
+      if (phone) map.set(s.id, phone)
+    }
+    return map
+  }, [students])
+
+  function handleSendWhatsAppReminder(record: FeeRecord, dueAmount: number) {
+    const rawPhone = studentPhoneMap.get(record.studentId) || ''
+    const digits = rawPhone.replace(/\D/g, '')
+    if (!digits) {
+      toast.error(`No mobile number found for ${record.studentName}`)
+      return
+    }
+    const waNumber = digits.length === 10 ? `91${digits}` : digits
+    const monthName = MONTHS[(record.billingMonth || 1) - 1] || ''
+    const periodText = monthName && record.billingYear ? `${monthName} ${record.billingYear}` : 'this month'
+
+    const message =
+      `Salam\n\n` +
+      `*${record.studentName}*,\n\n` +
+      `This is a gentle reminder from the *Tahfeez-ul-Quran* administration regarding your monthly fee for *${periodText}*.\n\n` +
+      `*Student ITS:* ${record.studentIts}\n` +
+      `*Pending Due Amount:* ${formatCurrency(dueAmount)}\n\n` +
+      `Kindly clear the pending fee at your earliest convenience. If you have already made the payment, please ignore this message or share the receipt with the Accounts Office.\n\n` +
+      `Shukran,\n\n` +
+      `_Automated message by Tahfeez Indore Software_`
+
+    const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`
+    window.open(url, '_blank', 'noopener,noreferrer')
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -368,9 +402,23 @@ export function JanabFees() {
                     } />
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Button size="sm" variant="outline" onClick={() => openEditDialog(record)}>
-                      Edit Fee
-                    </Button>
+                    <div className="flex items-center justify-end gap-2">
+                      {record.status !== 'Skipped' && Math.max(0, record.amount - record.paidAmount) > 0 && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleSendWhatsAppReminder(record, Math.max(0, record.amount - record.paidAmount))}
+                          className="border-emerald-600/30 bg-emerald-600/10 text-emerald-700 hover:bg-emerald-600/20 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25 gap-1.5"
+                          title="Send WhatsApp Fee Reminder"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          <span>Remind</span>
+                        </Button>
+                      )}
+                      <Button size="sm" variant="outline" onClick={() => openEditDialog(record)}>
+                        Edit Fee
+                      </Button>
+                    </div>
                   </td>
                 </motion.tr>
               ))}
