@@ -238,8 +238,8 @@ export function Login() {
           className="mb-8 flex flex-col items-center text-center"
         >
           <div className="mb-4 flex items-center justify-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-600 to-primary-700 text-brass-300 shadow-soft border border-brass-400/30">
-              <BookOpenText className="h-8 w-8" />
+            <div className="flex h-28 w-28 items-center justify-center rounded-3xl bg-gradient-to-br from-[#173832] to-[#0E2420] p-2 shadow-soft border border-brass-400/35">
+              <img src="/logo.png" alt="Tahfeez Logo" className="h-full w-full object-contain scale-110" />
             </div>
           </div>
           <h1 className="font-display text-3xl font-bold text-white sm:text-4xl drop-shadow-md">

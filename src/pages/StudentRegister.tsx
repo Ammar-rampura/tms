@@ -186,8 +186,8 @@ export function StudentRegister() {
         {/* Header */}
         <div className="mb-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#173832] to-[#0E2420] border border-brass-400/30 text-brass-300 shadow-soft">
-              <BookOpenText className="h-6 w-6" />
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#173832] to-[#0E2420] border border-brass-400/30 p-1 shadow-soft">
+              <img src="/logo.png" alt="Tahfeez Logo" className="h-full w-full object-contain scale-110" />
             </div>
             <div>
               <h1 className="font-display text-2xl font-bold text-white">

@@ -65,8 +65,8 @@ export function Sidebar() {
       className="sticky top-0 hidden h-screen shrink-0 flex-col border-r border-brass-400/20 bg-gradient-to-b from-[#0E2420] via-[#13302A] to-[#0B1D19] text-white md:flex overflow-hidden"
     >
       <div className="flex h-20 items-center gap-3 px-5 border-b border-primary-900/[0.06] dark:border-primary-100/10">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-600 to-primary-700 text-brass-300 shadow-soft">
-          <BookOpenText className="h-5 w-5" />
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0A1917] border border-brass-400/35 p-0.5 shadow-soft">
+          <img src="/logo.png" alt="Tahfeez Logo" className="h-full w-full object-contain scale-110" />
         </div>
         <AnimatePresence>
           {!collapsed && (

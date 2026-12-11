@@ -16,10 +16,13 @@ import { AccountsOverview } from '@/pages/accounts/AccountsOverview'
 import { MusaedenRegister } from '@/pages/musaeden/MusaedenRegister'
 import { MusaedenDashboard } from '@/pages/musaeden/MusaedenDashboard'
 import { ProtectedRoute } from '@/routes/ProtectedRoute'
+import { BackgroundMusic } from '@/components/BackgroundMusic'
 
 function App() {
   return (
-    <AnimatePresence mode="wait">
+    <>
+      <BackgroundMusic />
+      <AnimatePresence mode="wait">
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
@@ -62,6 +65,7 @@ function App() {
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </AnimatePresence>
+    </>
   )
 }
 

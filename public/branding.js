@@ -1,7 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   Ameroids Tech Studio — shared branding
-   Splash screen on page load + footer credit with WhatsApp link
-   Included on every page via <script src="/branding.js">
+   Ameroids Tech Studio — Tahfeez Indore Splash & Branding
    ═══════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -16,7 +14,7 @@
   /* ── styles ── */
   var style = document.createElement('style');
   style.textContent =
-    '#ats-splash{position:fixed;inset:0;z-index:10000;background:#0A1917;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .5s cubic-bezier(.22,1,.36,1),visibility .5s;}' +
+    '#ats-splash{position:fixed;inset:0;z-index:10000;background:#0A1917;display:flex;align-items:center;justify-content:center;color:#F6F4EE;font-family:\'Fraunces\',Georgia,serif;overflow:hidden;opacity:1;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility .45s;cursor:pointer;}' +
     '#ats-splash.ats-hide{opacity:0;visibility:hidden;pointer-events:none;}' +
     '#ats-splash .ats-inner{display:flex;flex-direction:column;align-items:center;transition:transform .5s cubic-bezier(.22,1,.36,1);}' +
     '#ats-splash.ats-hide .ats-inner{transform:scale(1.04);}' +
@@ -34,11 +32,34 @@
     '.ats-bar{width:150px;height:2px;background:rgba(255,255,255,.12);border-radius:2px;margin-top:28px;overflow:hidden;}' +
     '.ats-bar span{display:block;height:100%;width:0;background:#B08D3E;border-radius:2px;animation:ats-load 1.45s cubic-bezier(.4,0,.2,1) .15s forwards;}' +
     '@keyframes ats-load{to{width:100%;}}' +
-    '@media(prefers-reduced-motion:reduce){' +
-      '.ats-ring,.ats-a,.ats-word span,.ats-tag,.ats-bar span{animation:none;}' +
-      '.ats-ring{stroke-dashoffset:0;}.ats-a,.ats-word span,.ats-tag{opacity:1;transform:none;}' +
-      '.ats-bar{display:none;}#ats-splash{transition:opacity .25s ease-out;}' +
-    '}' +
+    '#ats-bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;}' +
+    '#ats-logo-wrap{position:absolute;left:50%;top:48%;width:min(280px,62vw);height:min(280px,62vw);transform:translate(-50%,-50%);transition:transform .85s cubic-bezier(.22,1,.36,1),opacity .5s ease-out;}' +
+    '#ats-splash.ats-p2 #ats-logo-wrap{transform:translate(-50%,calc(-50% - 11vh)) scale(.78);opacity:.92;}' +
+    '#ats-logo-img{width:100%;height:100%;object-fit:contain;display:block;opacity:0;transform:scale(.35) rotate(-14deg);filter:sepia(.35) saturate(1.3) blur(6px) drop-shadow(0 0 18px rgba(214,179,85,.28));animation:ats-logo-build .85s cubic-bezier(.22,1,.36,1) .08s forwards;}' +
+    '@keyframes ats-logo-build{0%{opacity:0;transform:scale(.35) rotate(-14deg);filter:sepia(.35) saturate(1.3) blur(6px) drop-shadow(0 0 18px rgba(214,179,85,.28));}70%{opacity:1;transform:scale(1.32) rotate(2deg);filter:sepia(.35) saturate(1.3) blur(0) drop-shadow(0 0 24px rgba(214,179,85,.45));}100%{opacity:1;transform:scale(1.25) rotate(0deg);filter:sepia(.35) saturate(1.3) blur(0) drop-shadow(0 0 18px rgba(214,179,85,.28));}}' +
+    '#ats-logo-wrap::after{content:"";position:absolute;inset:6%;border-radius:50%;border:2px solid #D6B355;opacity:0;pointer-events:none;}' +
+    '#ats-splash.ats-go #ats-logo-wrap::after{animation:ats-ring-pulse .95s ease-out .15s forwards;}' +
+    '@keyframes ats-ring-pulse{from{opacity:.85;transform:scale(.55);}to{opacity:0;transform:scale(1.85);}}' +
+    '.ats-brand{position:absolute;left:0;right:0;top:62%;text-align:center;padding:0 16px;}' +
+    '.ats-crafted{font-style:italic;font-weight:400;font-size:clamp(14px,3.2vw,19px);color:#D6B355;opacity:0;}' +
+    '#ats-splash.ats-p2 .ats-crafted{animation:ats-crafted .65s ease-out .15s both;}' +
+    '@keyframes ats-crafted{from{opacity:0;letter-spacing:.35em;}to{opacity:1;letter-spacing:.08em;}}' +
+    '.ats-name{font-weight:600;font-size:clamp(34px,8vw,54px);line-height:1.1;letter-spacing:.03em;margin:6px 0 0;white-space:nowrap;color:#F6F4EE;}' +
+    '.ats-ch{display:inline-block;opacity:0;}' +
+    '#ats-splash.ats-p2 .ats-ch{animation:ats-ch .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.32s + var(--i) * .045s);}' +
+    '@keyframes ats-ch{from{opacity:0;transform:translateY(42%);filter:blur(5px);}to{opacity:1;transform:none;filter:none;}}' +
+    '.ats-orn{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;}' +
+    '.ats-orn i{height:1px;width:0;background:linear-gradient(90deg,transparent,#D6B355);}' +
+    '.ats-orn i+svg+i{background:linear-gradient(270deg,transparent,#D6B355);}' +
+    '.ats-orn svg{width:15px;height:15px;opacity:0;transform:scale(0) rotate(-180deg);}' +
+    '#ats-splash.ats-p2 .ats-orn i{animation:ats-ln .7s ease-out .75s forwards;}' +
+    '#ats-splash.ats-p2 .ats-orn svg{animation:ats-st .65s cubic-bezier(.2,.8,.2,1) .65s forwards;}' +
+    '@keyframes ats-ln{to{width:min(20vw,120px);}}' +
+    '@keyframes ats-st{to{opacity:1;transform:none;}}' +
+    '.ats-app{position:absolute;left:0;right:0;bottom:28px;text-align:center;font-size:clamp(13px,3.2vw,16px);color:#A6C9C0;font-style:italic;opacity:0;}' +
+    '#ats-splash.ats-p2 .ats-app{animation:ats-fade .6s ease-out .95s forwards;}' +
+    '@keyframes ats-fade{to{opacity:1;}}' +
+    '@media(prefers-reduced-motion:reduce){#ats-splash *{animation-duration:.01ms!important;animation-delay:0s!important;}}' +
     '.ats-credit{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;width:fit-content;max-width:92vw;padding:6px 14px;border-radius:20px;border:1px solid rgba(0,0,0,0.06);font-family:\'Inter\',\'DM Sans\',sans-serif;font-size:11px;line-height:1.4;text-decoration:none;text-align:center;backdrop-filter:blur(8px);background:rgba(255,255,255,0.75);box-shadow:0 4px 12px rgba(0,0,0,0.06);transition:background .2s,color .2s,border-color .2s;}' +
     '.ats-credit strong{font-weight:600;}' +
     '.ats-credit svg{width:13px;height:13px;flex-shrink:0;}' +
@@ -48,46 +69,62 @@
     '.ats-on-dark:hover{background:rgba(10,25,23,0.95);border-color:rgba(176,141,62,0.4);color:rgba(255,255,255,.9);}' +
     '.ats-on-light{background:rgba(255,255,255,0.85);color:#1B2422;border-color:rgba(0,0,0,0.08);}' +
     '.ats-on-light strong{color:#8E6F2F;}' +
-    '.ats-on-light svg{fill:#25d366;}' +
-    '.ats-on-light:hover{background:rgba(255,255,255,0.95);border-color:rgba(142,111,47,0.3);}'
     '.ats-on-light svg{fill:#1faa53;}' +
-    '.ats-on-light:hover{background:rgba(27,36,34,.04);border-color:#D2E4DF;color:#1B2422; opacity: 1;}' +
+    '.ats-on-light:hover{background:rgba(255,255,255,0.95);border-color:rgba(142,111,47,0.3);}' +
     '@media print{#ats-splash,.ats-credit{display:none!important;}}';
   document.head.appendChild(style);
 
-  /* ── splash screen ── */
-  var letters = 'AMEROIDS'.split('').map(function (ch, i) {
-    return '<span style="animation-delay:' + (0.45 + i * 0.055).toFixed(3) + 's">' + ch + '</span>';
-  }).join('');
-
+  /* ── splash screen: full splash.html once per session, fast Ameroids splash on refresh ── */
   var splash = document.createElement('div');
   splash.id = 'ats-splash';
   splash.setAttribute('aria-hidden', 'true');
-  splash.innerHTML =
-    '<div class="ats-inner">' +
-      '<div class="ats-mark">' +
-        '<svg viewBox="0 0 100 100"><circle class="ats-ring" cx="50" cy="50" r="46"/></svg>' +
-        '<span class="ats-a">A</span>' +
-      '</div>' +
-      '<div class="ats-word">' + letters + '</div>' +
-      '<div class="ats-tag">Tech Studio</div>' +
-      '<div class="ats-bar"><span></span></div>' +
-    '</div>';
-  (document.body || document.documentElement).appendChild(splash);
 
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasSeenFull = false;
+  try {
+    hasSeenFull = sessionStorage.getItem('tms_full_splash_shown') === '1';
+    if (!hasSeenFull) sessionStorage.setItem('tms_full_splash_shown', '1');
+  } catch (e) {}
+
   var dismissed = false;
   function dismissSplash() {
     if (dismissed) return;
     dismissed = true;
     splash.classList.add('ats-hide');
-    setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 600);
+    setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 500);
   }
-  splash.addEventListener('click', dismissSplash);      // tap anywhere to skip
-  setTimeout(dismissSplash, reduced ? 700 : 2150);
-  setTimeout(function () {                              // failsafe: never block the page
-    if (splash.parentNode) splash.parentNode.removeChild(splash);
-  }, 4000);
+
+  if (!hasSeenFull && !reduced) {
+    splash.innerHTML =
+      '<iframe src="/splash.html" title="Tahfeez Splash" style="position:fixed;inset:0;width:100%;height:100%;border:0;display:block;"></iframe>' +
+      '<div id="ats-skip-overlay" style="position:fixed;inset:0;z-index:2;cursor:pointer;"></div>';
+    (document.body || document.documentElement).appendChild(splash);
+    splash.addEventListener('click', dismissSplash);
+    setTimeout(dismissSplash, 5800);
+    setTimeout(function () {
+      if (splash.parentNode) splash.parentNode.removeChild(splash);
+    }, 7000);
+  } else {
+    var letters = 'AMEROIDS'.split('').map(function (ch, i) {
+      return '<span style="animation-delay:' + (0.45 + i * 0.055).toFixed(3) + 's">' + ch + '</span>';
+    }).join('');
+    splash.innerHTML =
+      '<div class="ats-inner">' +
+        '<div class="ats-mark">' +
+          '<svg viewBox="0 0 100 100"><circle class="ats-ring" cx="50" cy="50" r="46"/></svg>' +
+          '<span class="ats-a">A</span>' +
+        '</div>' +
+        '<div class="ats-word">' + letters + '</div>' +
+        '<div class="ats-tag">Tech Studio</div>' +
+        '<div class="ats-bar"><span></span></div>' +
+      '</div>';
+    (document.body || document.documentElement).appendChild(splash);
+    splash.addEventListener('click', dismissSplash);
+    setTimeout(dismissSplash, reduced ? 700 : 2150);
+    setTimeout(function () {
+      if (splash.parentNode) splash.parentNode.removeChild(splash);
+    }, 4000);
+  }
 
   /* ── footer credit → WhatsApp ── */
   function addCredit() {
@@ -95,16 +132,11 @@
     var path = window.location.pathname.toLowerCase();
     if (path === '' || path === '/' || path.indexOf('login') !== -1) return;
 
-    // pick light/dark styling from the page's own background
     var dark = true;
     var m = getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g);
     if (m && m.length >= 3) {
-      var lum = 0.2126 * Number(m[0]) + 0.7152 * Number(m[1]) + 0.0722 * Number(m[2]);
-      dark = lum < 128;
-    }
-
-    if (document.documentElement.classList.contains('dark')) {
-      dark = true;
+      var lum = (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]) / 255;
+      dark = (m[3] === undefined || +m[3] > 0.1) && lum < 0.5;
     }
 
     var a = document.createElement('a');
@@ -113,13 +145,14 @@
     a.href = WA_URL;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.setAttribute('aria-label', 'Chat with Ameroids Tech Studio on WhatsApp: ' + PHONE_DISPLAY);
+    a.setAttribute('aria-label', 'Built by Ameroids Tech Studio — chat on WhatsApp ' + PHONE_DISPLAY);
     a.innerHTML =
       '<span>Built by <strong>Ameroids Tech Studio</strong></span>' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + WA_ICON + '"/></svg>' +
       '<span>' + PHONE_DISPLAY + '</span>';
     document.body.appendChild(a);
   }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', addCredit);
   } else {
