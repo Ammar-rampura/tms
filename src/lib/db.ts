@@ -76,9 +76,9 @@ interface DatabaseStudent {
 
 function handleDbError(error: unknown, context: string): never {
   console.error(`Database error during ${context}:`, error)
-  
+
   const errObj = error as Record<string, unknown>
-  
+
   if (errObj?.code === '23505' || (typeof errObj?.message === 'string' && errObj.message.includes('duplicate key value'))) {
     throw new Error('Student with this ITS already exists')
   }
@@ -88,7 +88,7 @@ function handleDbError(error: unknown, context: string): never {
   if (typeof errObj?.message === 'string' && (errObj.message.includes('fetch') || errObj.message.includes('network'))) {
     throw new Error('Database unavailable. Please check your connection.')
   }
-  
+
   throw new Error(typeof errObj?.message === 'string' ? errObj.message : 'Unknown database error')
 }
 
@@ -202,7 +202,7 @@ export const db = {
       const { count, error } = await supabase
         .from('students')
         .select('*', { count: 'exact', head: true })
-      
+
       if (error) handleDbError(error, 'checking student count for seeding')
 
       if (count && count > 0) return
@@ -291,7 +291,7 @@ export const db = {
       const { error: insertError } = await supabase
         .from('students')
         .insert(dbRows)
-      
+
       if (insertError) handleDbError(insertError, 'seeding demo data')
     } catch (err) {
       if (err instanceof Error) throw err
@@ -976,9 +976,9 @@ export const db = {
           .eq('billing_month', activeMonth)
           .eq('billing_year', activeYear)
           .maybeSingle()
-          
+
         if (existingFeeError) {
-           console.error("Non-fatal error: Checking existing fee record failed.", existingFeeError)
+          console.error("Non-fatal error: Checking existing fee record failed.", existingFeeError)
         }
 
         if (!existingFee && !existingFeeError) {
@@ -1024,7 +1024,7 @@ export const db = {
       console.log("Registration completed.");
       const returnedStudent = databaseToStudent(data as DatabaseStudent)
       returnedStudent.password = rawPassword
-      
+
       return returnedStudent
     } catch (err) {
       if (err instanceof Error) throw err
@@ -1054,7 +1054,7 @@ export const db = {
       if (patch.monthlyFee !== undefined || patch.paidAmount !== undefined) {
         const dueAmount = Math.max(0, updatedMonthlyFee - updatedPaidAmount)
         const feeStatus = computeFeeStatus(updatedPaidAmount, dueAmount)
-        
+
         if (dueAmount !== student.dueAmount) updateData.due_amount = dueAmount
         if (feeStatus !== student.feeStatus) updateData.fee_status = feeStatus
       }
@@ -1169,18 +1169,18 @@ export const db = {
       const now = new Date()
       const currentMonth = month || now.getMonth() + 1
       const currentYear = year || now.getFullYear()
-      
+
       // Update the existing row directly
       const result = await supabase
         .from('app_settings')
-        .update({ 
-          active_billing_month: currentMonth, 
-          active_billing_year: currentYear, 
-          updated_at: new Date().toISOString() 
+        .update({
+          active_billing_month: currentMonth,
+          active_billing_year: currentYear,
+          updated_at: new Date().toISOString()
         })
         .eq('id', 1)
         .select()
-        
+
       const { data: auth } = await supabase.auth.getUser();
       console.log({
         action: 'generateMonthlyFees',
@@ -1190,12 +1190,12 @@ export const db = {
         currentMonth,
         currentYear
       })
-      
+
       if (result.error) {
         console.error(result.error)
         handleDbError(result.error, 'updating active billing month settings')
       }
-      
+
       // If error is null, the update succeeded even if select() returned no rows
       if (result.error !== null) {
         throw new Error('ERP configuration missing')
@@ -1253,7 +1253,7 @@ export const db = {
         const { error: insertError } = await supabase
           .from('fee_records')
           .insert(recordsToInsert)
-        
+
         if (insertError) handleDbError(insertError, 'generating monthly fees')
       }
 
@@ -1342,7 +1342,7 @@ export const db = {
           continue
         }
         const feeRec = mapToFeeRecord(cr)
-        
+
         const history = historicalByStudent[cr.student_id] || []
         let outstandingBalance = 0
         const outstandingRecords: FeeRecord[] = []
@@ -1372,27 +1372,27 @@ export const db = {
         handleDbError(error, 'fetching collection stats')
         return { today: 0, monthly: 0, total: 0 }
       }
-      
+
       let today = 0
       let monthly = 0
       let total = 0
-      
+
       const todayStr = new Date().toISOString().split('T')[0]
       const selectedMonthStr = `${year}-${String(month).padStart(2, '0')}`
 
       for (const row of data || []) {
         if (!row.paid_amount) continue
         total += row.paid_amount
-        
+
         if (row.payment_date === todayStr) {
           today += row.paid_amount
         }
-        
+
         if (row.payment_date && row.payment_date.startsWith(selectedMonthStr)) {
           monthly += row.paid_amount
         }
       }
-      
+
       return { today, monthly, total }
     } catch (err) {
       console.error('Error fetching collection stats:', err)
@@ -1418,7 +1418,7 @@ export const db = {
       }
 
       const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-      
+
       let remainingAmount = paymentAmount
       const updatedRecords: PaymentResultRecord[] = []
       let recordsUpdated = 0
@@ -1443,20 +1443,20 @@ export const db = {
 
         const amountToApply = Math.min(remainingAmount, dueForRecord)
         const newPaidAmount = record.paid_amount + amountToApply
-        
+
         if (newPaidAmount > record.amount) {
           throw new Error('Paid amount cannot exceed total amount.')
         }
 
         const newStatus = newPaidAmount >= record.amount ? 'Paid' : 'Partially Paid'
-        
+
         const updatePayload: any = {
           paid_amount: newPaidAmount,
           status: newStatus,
           payment_date: nowStr,
           payment_method: paymentMethod
         }
-        
+
         if (remark !== undefined) {
           updatePayload.remark = remark || null
         }
@@ -1493,14 +1493,14 @@ export const db = {
     } catch (err) {
       if (err instanceof Error) throw err
       handleDbError(err, 'processing payment')
-      throw err 
+      throw err
     }
   },
 
   async updateMonthlyFeeDetails(
-    recordId: string, 
-    originalFee: number, 
-    scholarshipAmount: number, 
+    recordId: string,
+    originalFee: number,
+    scholarshipAmount: number,
     isSkipped: boolean
   ): Promise<void> {
     try {
@@ -1513,7 +1513,7 @@ export const db = {
         .select('student_id, paid_amount')
         .eq('id', recordId)
         .single()
-      
+
       if (fetchError || !record) handleDbError(fetchError || new Error('Record not found'), 'fetching record')
 
       let newScholarship = scholarshipAmount
@@ -1528,7 +1528,7 @@ export const db = {
         if (newAmount < record.paid_amount) {
           throw new Error('Cannot reduce payable amount below already paid amount')
         }
-        
+
         if (newAmount === 0) {
           newStatus = record.paid_amount > 0 ? 'Paid' : 'Pending'
           if (newAmount === record.paid_amount) newStatus = 'Paid'

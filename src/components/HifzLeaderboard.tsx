@@ -146,12 +146,12 @@ export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
           {/* Ranking Mode Toggle + Program Filters & Search */}
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Sorting Criteria Tabs */}
-            <div className="flex rounded-xl bg-primary-900/[0.06] p-1 dark:bg-primary-100/[0.08]">
+            <div className="flex rounded-xl bg-primary-900/[0.05] p-1 dark:bg-white/[0.06]">
               <button
                 onClick={() => setSortBy('attendance')}
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
                   sortBy === 'attendance'
-                    ? 'bg-primary-600 text-white shadow-sm'
+                    ? 'bg-brass-500 text-[#0C1A17] shadow-sm'
                     : 'text-ink/65 hover:text-ink dark:text-primary-100/70 dark:hover:text-primary-50'
                 }`}
               >
@@ -162,7 +162,7 @@ export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
                 onClick={() => setSortBy('hifz')}
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
                   sortBy === 'hifz'
-                    ? 'bg-primary-600 text-white shadow-sm'
+                    ? 'bg-brass-500 text-[#0C1A17] shadow-sm'
                     : 'text-ink/65 hover:text-ink dark:text-primary-100/70 dark:hover:text-primary-50'
                 }`}
               >
@@ -173,11 +173,11 @@ export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
                 onClick={() => setSortBy('combined')}
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
                   sortBy === 'combined'
-                    ? 'bg-primary-600 text-white shadow-sm'
+                    ? 'bg-brass-500 text-[#0C1A17] shadow-sm'
                     : 'text-ink/65 hover:text-ink dark:text-primary-100/70 dark:hover:text-primary-50'
                 }`}
               >
-                <Flame className="h-3.5 w-3.5 text-brass-400" />
+                <Flame className="h-3.5 w-3.5" />
                 Combined
               </button>
             </div>
@@ -279,7 +279,7 @@ export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
                   {/* Attendance Stats Pill */}
                   <div className="mt-3 flex items-center gap-2 rounded-full bg-primary-600/10 px-3 py-1 text-xs font-bold text-primary-700 dark:text-primary-300">
                     <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>{att.present} Days Present</span>
+                    <span>{att.present} {att.present === 1 ? 'Day' : 'Days'} Present</span>
                   </div>
 
                   {/* Hifz count */}
@@ -306,14 +306,14 @@ export function HifzLeaderboard({ students }: HifzLeaderboardProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-primary-900/[0.06] text-[11px] font-semibold uppercase tracking-wider text-ink/45 dark:border-primary-100/[0.08] dark:text-primary-100/45">
-                  <th className="pb-3 pl-3">Rank</th>
-                  <th className="pb-3">Student</th>
-                  <th className="pb-3">Program</th>
-                  <th className="pb-3">Attendance</th>
-                  <th className="pb-3">Hifz Progress</th>
-                  <th className="pb-3">Marhala Status</th>
-                  <th className="pb-3 pr-3 text-right">Details</th>
+                <tr className="border-b border-primary-900/[0.08] bg-primary-900/[0.025] dark:bg-white/[0.03] text-[11px] font-semibold uppercase tracking-wider text-ink/50 dark:border-primary-100/[0.08] dark:text-primary-100/50">
+                  <th className="py-3.5 pl-3">Rank</th>
+                  <th className="py-3.5">Student</th>
+                  <th className="py-3.5">Program</th>
+                  <th className="py-3.5">Attendance</th>
+                  <th className="py-3.5">Hifz Progress</th>
+                  <th className="py-3.5">Marhala Status</th>
+                  <th className="py-3.5 pr-3 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-primary-900/[0.04] dark:divide-primary-100/[0.04]">

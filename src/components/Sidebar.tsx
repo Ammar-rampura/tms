@@ -52,20 +52,20 @@ export function Sidebar() {
   const { user, logout } = useAuth()
   const [collapsed, setCollapsed] = useState(false)
   const [showPasswordDialog, setShowPasswordDialog] = useState(false)
-  const items = user?.role === 'janab' 
-    ? janabItems 
-    : user?.role === 'student' 
-      ? studentItems 
+  const items = user?.role === 'janab'
+    ? janabItems
+    : user?.role === 'student'
+      ? studentItems
       : accountsItems
 
   return (
     <motion.aside
-      animate={{ width: collapsed ? 84 : 264 }}
+      animate={{ width: collapsed ? 84 : 256 }}
       transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-      className="relative hidden shrink-0 flex-col border-r border-primary-900/[0.06] dark:border-primary-100/10 bg-panel/80 dark:bg-primary-800/40 backdrop-blur-xl md:flex"
+      className="sticky top-0 hidden h-screen shrink-0 flex-col border-r border-brass-400/20 bg-gradient-to-b from-[#0E2420] via-[#13302A] to-[#0B1D19] text-white md:flex overflow-hidden"
     >
-      <div className="flex h-20 items-center gap-3 px-5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-600 to-primary-700 text-brass-300 shadow-soft">
+      <div className="flex h-20 items-center gap-3 px-5 border-b border-primary-900/[0.06] dark:border-primary-100/10">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-600 to-primary-700 text-brass-300 shadow-soft">
           <BookOpenText className="h-5 w-5" />
         </div>
         <AnimatePresence>
@@ -76,28 +76,28 @@ export function Sidebar() {
               exit={{ opacity: 0, x: -8 }}
               className="overflow-hidden"
             >
-              <p className="font-display text-sm font-semibold leading-tight text-ink dark:text-primary-50">Tahfeez</p>
-              <p className="text-[11px] uppercase tracking-wide text-ink/45 dark:text-primary-100/45">Management System</p>
+              <p className="font-display text-sm font-bold leading-tight text-[#F6F4EE]">Tahfeez</p>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-[#D6B355]">Management System</p>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
 
-      <nav className="flex-1 space-y-1.5 px-3 py-2">
+      <nav className="flex-1 space-y-1.5 px-3 py-4">
         {items.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
-            end={item.to === '/janab' || item.to === '/accounts'}
+            end={item.to === '/janab' || item.to === '/accounts' || item.to === '/student'}
             onClick={(e) => item.disabled && e.preventDefault()}
             className={({ isActive }) =>
               cn(
-                'group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
+                'group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all',
                 item.disabled
-                  ? 'cursor-not-allowed text-ink/30 dark:text-primary-100/25'
+                  ? 'cursor-not-allowed text-[#A6C9C0]/40'
                   : isActive
-                    ? 'bg-primary-600 text-white shadow-soft'
-                    : 'text-ink/65 hover:bg-primary-900/[0.05] dark:text-primary-100/70 dark:hover:bg-primary-100/[0.06]',
+                    ? 'bg-[#C29B3E] text-[#0C1A17] font-bold shadow-sm'
+                    : 'text-[#EBF3F1] hover:bg-white/10 hover:text-white',
               )
             }
           >
@@ -119,24 +119,24 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="space-y-1.5 border-t border-primary-900/[0.06] dark:border-primary-100/10 p-3">
+      <div className="space-y-1.5 border-t border-white/10 p-3">
         <button
           onClick={() => setShowPasswordDialog(true)}
-          className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-ink/70 hover:bg-primary-900/[0.05] dark:text-primary-100/70 dark:hover:bg-primary-100/[0.06]"
+          className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#EBF3F1] hover:bg-white/10 hover:text-white transition-colors"
         >
           <KeyRound className="h-[18px] w-[18px]" />
           {!collapsed && 'Change Password'}
         </button>
         <button
           onClick={logout}
-          className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-red-500 hover:bg-red-500/10"
+          className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-red-300 hover:bg-red-500/15 hover:text-red-200 transition-colors"
         >
           <LogOut className="h-[18px] w-[18px]" />
           {!collapsed && 'Sign out'}
         </button>
         <button
           onClick={() => setCollapsed((c) => !c)}
-          className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-ink/50 hover:bg-primary-900/[0.05] dark:text-primary-100/50 dark:hover:bg-primary-100/[0.06]"
+          className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#A6C9C0] hover:bg-white/10 hover:text-white transition-colors"
         >
           <motion.span animate={{ rotate: collapsed ? 180 : 0 }} className="flex">
             <ChevronsLeft className="h-[18px] w-[18px]" />
@@ -145,9 +145,9 @@ export function Sidebar() {
         </button>
       </div>
 
-      <ChangePasswordDialog 
-        open={showPasswordDialog} 
-        onOpenChange={setShowPasswordDialog} 
+      <ChangePasswordDialog
+        open={showPasswordDialog}
+        onOpenChange={setShowPasswordDialog}
       />
     </motion.aside>
   )

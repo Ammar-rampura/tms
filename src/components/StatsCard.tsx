@@ -30,11 +30,18 @@ interface StatsCardProps {
   index?: number
 }
 
-const tones = {
-  primary: 'from-primary-600 to-primary-500 text-white',
-  brass: 'from-brass-500 to-brass-400 text-primary-900',
-  neutral: 'from-ink/90 to-ink/70 text-white',
-  destructive: 'from-red-500 to-red-400 text-white',
+const iconTones = {
+  primary: 'bg-primary-600/12 text-primary-700 dark:bg-primary-500/20 dark:text-primary-200 border-primary-600/20',
+  brass: 'bg-brass-500/15 text-brass-700 dark:bg-brass-400/20 dark:text-brass-300 border-brass-500/25',
+  neutral: 'bg-ink/8 text-ink/80 dark:bg-white/10 dark:text-primary-100 border-ink/10 dark:border-white/15',
+  destructive: 'bg-red-500/12 text-red-600 dark:bg-red-500/20 dark:text-red-300 border-red-500/25',
+}
+
+const topBarTones = {
+  primary: 'bg-primary-600',
+  brass: 'bg-brass-500',
+  neutral: 'bg-ink/60 dark:bg-primary-300/50',
+  destructive: 'bg-red-500',
 }
 
 export function StatsCard({ label, value, prefix = '', suffix = '', icon: Icon, tone = 'primary', index = 0 }: StatsCardProps) {
@@ -44,20 +51,20 @@ export function StatsCard({ label, value, prefix = '', suffix = '', icon: Icon, 
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.06, duration: 0.4, ease: 'easeOut' }}
-      whileHover={{ y: -3 }}
-      className="card-surface relative overflow-hidden p-5"
+      whileHover={{ y: -2 }}
+      className="card-surface relative overflow-hidden p-5 transition-shadow hover:shadow-md"
     >
-      <div className={cn('absolute -right-6 -top-6 h-24 w-24 rounded-full bg-gradient-to-br opacity-90', tones[tone])} />
-      <div className="relative flex items-start justify-between">
+      <div className={cn('absolute inset-x-0 top-0 h-1', topBarTones[tone])} />
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink/50 dark:text-primary-100/50">{label}</p>
-          <p className="mt-2 font-display text-3xl font-semibold text-ink dark:text-primary-50">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-ink/50 dark:text-primary-100/50">{label}</p>
+          <p className="mt-2 font-display text-3xl font-bold tracking-tight text-ink dark:text-primary-50">
             {prefix}
             {animated.toLocaleString('en-IN')}
             {suffix}
           </p>
         </div>
-        <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br shadow-soft', tones[tone])}>
+        <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border', iconTones[tone])}>
           <Icon className="h-5 w-5" />
         </div>
       </div>

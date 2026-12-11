@@ -262,82 +262,84 @@ export function JanabFees() {
         <StatsCard label="Total Collection" value={stats.totalCollection} prefix="₹" icon={Wallet} tone="primary" index={3} />
       </div>
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="text-sm text-ink/60 font-medium">
-            Showing {MONTHS[selectedMonth-1]} {selectedYear}
+      <div className="card-surface p-3.5 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-ink/50 dark:text-primary-100/50 px-1">
+              {MONTHS[selectedMonth - 1]} {selectedYear}
+            </span>
+
+            {/* Quick Due Only Filter Button */}
+            <Button
+              variant={statusFilter === 'due' ? 'danger' : 'outline'}
+              size="sm"
+              onClick={() => setStatusFilter(statusFilter === 'due' ? 'all' : 'due')}
+              className={`h-9 px-3 font-medium gap-1.5 transition-all ${
+                statusFilter === 'due'
+                  ? 'bg-red-600 hover:bg-red-700 text-white border-red-600 shadow-sm'
+                  : 'text-red-600 dark:text-red-400 border-red-500/30 hover:bg-red-500/10'
+              }`}
+              title="Filter to show only students who have not paid fees"
+            >
+              <AlertCircle className="h-3.5 w-3.5" />
+              <span>Due Only</span>
+              <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-mono font-bold ${
+                statusFilter === 'due' ? 'bg-white text-red-700' : 'bg-red-500/15 text-red-600 dark:text-red-300'
+              }`}>
+                {counts.due}
+              </span>
+            </Button>
+
+            {/* Status Filter Dropdown */}
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as any)}
+              className="h-9 rounded-xl border border-primary-900/15 bg-white/70 px-3 text-xs font-medium text-ink dark:border-primary-100/15 dark:bg-primary-900/40 dark:text-primary-50"
+              title="Filter by fee status"
+            >
+              <option value="all">All Statuses ({records.length})</option>
+              <option value="due">Due / Unpaid ({counts.due})</option>
+              <option value="partial">Partial ({counts.partial})</option>
+              <option value="paid">Paid ({counts.paid})</option>
+              <option value="skipped">Skipped ({counts.skipped})</option>
+            </select>
+
+            <Input
+              type="date"
+              value={filterDate}
+              onChange={(e) => setFilterDate(e.target.value)}
+              className="w-auto h-9 text-xs bg-white/70 dark:bg-primary-900/40"
+              title="Filter by payment date"
+            />
+            {filterDate && (
+              <Button variant="ghost" size="sm" onClick={() => setFilterDate('')} className="h-9 px-2 text-xs text-ink/50 hover:text-ink">
+                Clear
+              </Button>
+            )}
+            {statusFilter !== 'all' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setStatusFilter('all')}
+                className="h-9 px-2 text-xs text-ink/50 hover:text-ink"
+              >
+                Reset
+              </Button>
+            )}
           </div>
 
-          {/* Quick Due Only Filter Button */}
-          <Button
-            variant={statusFilter === 'due' ? 'danger' : 'outline'}
-            size="sm"
-            onClick={() => setStatusFilter(statusFilter === 'due' ? 'all' : 'due')}
-            className={`h-10 px-3.5 font-medium gap-2 transition-all ${
-              statusFilter === 'due'
-                ? 'bg-red-600 hover:bg-red-700 text-white border-red-600 shadow-sm'
-                : 'text-red-600 dark:text-red-400 border-red-500/30 hover:bg-red-500/10'
-            }`}
-            title="Filter to show only students who have not paid fees"
-          >
-            <AlertCircle className="h-4 w-4" />
-            <span>Due Only</span>
-            <span className={`rounded-full px-2 py-0.5 text-xs font-mono font-bold ${
-              statusFilter === 'due' ? 'bg-white text-red-700' : 'bg-red-500/15 text-red-600 dark:text-red-300'
-            }`}>
-              {counts.due}
-            </span>
-          </Button>
-
-          {/* Status Filter Dropdown */}
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="h-10 rounded-xl border border-primary-900/15 bg-white/70 px-3 text-sm font-medium text-ink dark:border-primary-100/15 dark:bg-primary-900/40 dark:text-primary-50"
-            title="Filter by fee status"
-          >
-            <option value="all">All Statuses ({records.length})</option>
-            <option value="due">Due / Unpaid ({counts.due})</option>
-            <option value="partial">Partial ({counts.partial})</option>
-            <option value="paid">Paid ({counts.paid})</option>
-            <option value="skipped">Skipped ({counts.skipped})</option>
-          </select>
-
-          {statusFilter !== 'all' && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setStatusFilter('all')}
-              className="h-10 px-2 text-xs text-ink/50 hover:text-ink"
-            >
-              Reset filter
+          <div className="flex flex-wrap items-center gap-2.5 w-full xl:w-auto xl:justify-end">
+            <SearchBar value={query} onChange={setQuery} placeholder="Search name, ID, ITS or Fee..." className="w-full sm:w-64" />
+            <Button variant="outline" size="sm" onClick={handleGenerateFees} disabled={generating} className="h-9 text-xs">
+              {generating ? (
+                <span className="mr-1.5 inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              ) : null}
+              {generating ? 'Generating...' : 'Generate Monthly Fees'}
             </Button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap gap-3 items-center">
-          <Input 
-            type="date" 
-            value={filterDate}
-            onChange={(e) => setFilterDate(e.target.value)}
-            className="w-auto h-10 bg-white/70 dark:bg-primary-900/40"
-            title="Filter by payment date"
-          />
-          {filterDate && (
-            <Button variant="ghost" size="sm" onClick={() => setFilterDate('')} className="h-10 px-2 text-ink/50 hover:text-ink">
-              Clear
+            <Button variant="outline" size="sm" onClick={handleExport} className="h-9 text-xs">
+              <Download className="mr-1.5 h-3.5 w-3.5" /> Export Excel
             </Button>
-          )}
-          <Button variant="outline" size="sm" onClick={handleGenerateFees} disabled={generating} className="h-10">
-            {generating ? (
-              <span className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-            ) : null}
-            {generating ? 'Generating...' : 'Generate Monthly Fees'}
-          </Button>
-          <Button variant="outline" size="sm" onClick={handleExport} className="h-10">
-            <Download className="mr-2 h-4 w-4" /> Export Excel
-          </Button>
-          <SearchBar value={query} onChange={setQuery} placeholder="Search by name, ID, ITS or Fee Amount..." className="sm:w-72" />
+          </div>
         </div>
       </div>
 
@@ -362,31 +364,38 @@ export function JanabFees() {
       ) : (
         <div className="card-surface overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
-            <thead>
-              <tr className="border-b border-primary-900/10 text-left text-xs uppercase tracking-wide text-ink/45 dark:border-primary-100/10 dark:text-primary-100/45">
-                <th className="px-4 py-3 font-semibold">Student</th>
-                <th className="px-4 py-3 font-semibold">Original Fee</th>
-                <th className="px-4 py-3 font-semibold text-red-500">Scholarship</th>
-                <th className="px-4 py-3 font-semibold text-primary-600 dark:text-primary-300">Payable</th>
-                <th className="px-4 py-3 font-semibold">Paid</th>
-                <th className="px-4 py-3 font-semibold">Due</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 text-right font-semibold">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((record, i) => (
-                <motion.tr
-                  key={record.id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: i * 0.03 }}
-                  className={`border-b border-primary-900/[0.05] last:border-0 hover:bg-primary-900/[0.02] dark:border-primary-100/[0.06] dark:hover:bg-primary-100/[0.03] ${record.status === 'Skipped' ? 'opacity-60' : ''}`}
-                >
-                  <td className="px-4 py-3">
-                    <div className="font-semibold text-ink dark:text-primary-50">{record.studentName}</div>
-                    <div className="text-xs text-ink/60 dark:text-primary-100/60 font-mono mt-0.5">{record.studentIts}</div>
-                  </td>
+          <thead>
+            <tr className="border-b border-primary-900/10 bg-primary-900/[0.025] dark:bg-white/[0.03] text-left text-xs uppercase tracking-wide text-ink/50 dark:border-primary-100/10 dark:text-primary-100/50">
+              <th className="px-4 py-3.5 font-semibold">Student</th>
+              <th className="px-4 py-3.5 font-semibold">Original Fee</th>
+              <th className="px-4 py-3.5 font-semibold text-red-500">Scholarship</th>
+              <th className="px-4 py-3.5 font-semibold text-primary-600 dark:text-primary-300">Payable</th>
+              <th className="px-4 py-3.5 font-semibold">Paid</th>
+              <th className="px-4 py-3.5 font-semibold">Due</th>
+              <th className="px-4 py-3.5 font-semibold">Status</th>
+              <th className="px-4 py-3.5 text-right font-semibold">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((record, i) => (
+              <motion.tr
+                key={record.id}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: i * 0.03 }}
+                className={`border-b border-primary-900/[0.05] last:border-0 hover:bg-primary-900/[0.02] dark:border-primary-100/[0.06] dark:hover:bg-primary-100/[0.03] ${record.status === 'Skipped' ? 'opacity-60' : ''}`}
+              >
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#173832] to-[#0E2420] border border-brass-400/25 text-xs font-bold text-brass-300">
+                      {record.studentName.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <div className="font-semibold text-ink dark:text-primary-50">{record.studentName}</div>
+                      <div className="text-xs text-ink/50 dark:text-primary-100/50 font-mono mt-0.5">{record.studentIts}</div>
+                    </div>
+                  </div>
+                </td>
                   <td className="px-4 py-3 font-mono">{formatCurrency(record.originalFee)}</td>
                   <td className="px-4 py-3 font-mono text-red-500">{formatCurrency(record.scholarshipAmount)}</td>
                   <td className="px-4 py-3 font-mono text-primary-600 dark:text-primary-300">{formatCurrency(record.amount)}</td>

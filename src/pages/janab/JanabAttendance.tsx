@@ -309,29 +309,32 @@ export function JanabAttendance() {
 
       {/* KPI Stats */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="card-surface p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40 dark:text-primary-100/40">
+        <div className="card-surface relative overflow-hidden p-4">
+          <div className="absolute inset-x-0 top-0 h-1 bg-primary-600" />
+          <p className="text-[10px] font-bold uppercase tracking-wider text-ink/45 dark:text-primary-100/45">
             Total Present
           </p>
-          <p className="font-display text-2xl font-bold text-ink dark:text-primary-50 mt-1">
+          <p className="font-display text-2xl font-bold text-ink dark:text-primary-50 mt-1.5">
             {stats.total}
           </p>
         </div>
 
-        <div className="card-surface p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-primary-700 dark:text-brass-300">
+        <div className="card-surface relative overflow-hidden p-4">
+          <div className="absolute inset-x-0 top-0 h-1 bg-emerald-500" />
+          <p className="text-[10px] font-bold uppercase tracking-wider text-primary-700 dark:text-brass-300">
             Students Present
           </p>
-          <p className="font-display text-2xl font-bold text-primary-800 dark:text-primary-100 mt-1">
+          <p className="font-display text-2xl font-bold text-primary-800 dark:text-primary-100 mt-1.5">
             {stats.students}
           </p>
         </div>
 
-        <div className="card-surface p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-brass-700 dark:text-brass-300">
+        <div className="card-surface relative overflow-hidden p-4">
+          <div className="absolute inset-x-0 top-0 h-1 bg-brass-500" />
+          <p className="text-[10px] font-bold uppercase tracking-wider text-brass-700 dark:text-brass-300">
             Musaedeen Present
           </p>
-          <p className="font-display text-2xl font-bold text-brass-800 dark:text-brass-300 mt-1">
+          <p className="font-display text-2xl font-bold text-brass-800 dark:text-brass-300 mt-1.5">
             {stats.musaeden}
           </p>
         </div>
@@ -404,11 +407,10 @@ export function JanabAttendance() {
               <motion.div
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
-                className={`p-3 rounded-xl border text-xs flex items-center justify-between ${
-                  lastScannedResult.isDuplicate
+                className={`p-3 rounded-xl border text-xs flex items-center justify-between ${lastScannedResult.isDuplicate
                     ? 'border-amber-400/40 bg-amber-500/10 text-amber-800 dark:text-amber-200'
                     : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-2">
                   {lastScannedResult.isDuplicate ? (
@@ -478,11 +480,10 @@ export function JanabAttendance() {
                 <button
                   key={t}
                   onClick={() => setFilterType(t)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
-                    filterType === t
-                      ? 'bg-primary-900 text-white dark:bg-primary-100 dark:text-primary-950 shadow-soft'
+                  className={`rounded-xl px-3 py-1 text-xs font-semibold transition-all ${filterType === t
+                      ? 'bg-brass-500 text-[#0C1A17] font-bold shadow-sm'
                       : 'text-ink/60 hover:text-ink hover:bg-primary-900/5 dark:text-primary-100/60'
-                  }`}
+                    }`}
                 >
                   {t === 'All' ? 'All' : t === 'student' ? 'Students' : 'Musaedeen'}
                 </button>
@@ -554,11 +555,10 @@ export function JanabAttendance() {
                       </td>
                       <td className="py-2.5">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase ${
-                            r.userType === 'student'
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase ${r.userType === 'student'
                               ? 'bg-primary-600/10 text-primary-700 dark:text-primary-300'
                               : 'bg-brass-500/15 text-brass-700 dark:text-brass-300'
-                          }`}
+                            }`}
                         >
                           {r.userType === 'student' ? (
                             <>

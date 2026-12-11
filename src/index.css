@@ -26,6 +26,9 @@ body {
 
 .dark body {
   @apply bg-primary-900 text-primary-50;
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(194, 155, 62, 0.08), transparent 42%),
+    radial-gradient(circle at 92% 14%, rgba(37, 107, 91, 0.14), transparent 46%);
 }
 
 ::selection {
@@ -48,7 +51,7 @@ body {
 }
 
 .card-surface {
-  @apply bg-panel dark:bg-primary-800/60 border border-primary-900/[0.06] dark:border-primary-100/10 shadow-card rounded-2xl;
+  @apply bg-panel dark:bg-[#102723]/85 border border-primary-900/[0.06] dark:border-brass-400/15 shadow-card dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45)] rounded-2xl;
 }
 
 .skeleton {

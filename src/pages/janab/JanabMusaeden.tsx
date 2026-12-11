@@ -163,38 +163,42 @@ export function JanabMusaeden() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="card-surface p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40 dark:text-primary-100/40">
+        <div className="card-surface relative overflow-hidden p-4">
+          <div className="absolute inset-x-0 top-0 h-1 bg-primary-600" />
+          <p className="text-[10px] font-bold uppercase tracking-wider text-ink/45 dark:text-primary-100/45">
             Total Musaedeen
           </p>
-          <p className="font-display text-2xl font-bold text-ink dark:text-primary-50 mt-1">
+          <p className="font-display text-2xl font-bold text-ink dark:text-primary-50 mt-1.5">
             {counts.total}
           </p>
         </div>
 
-        <div className="card-surface p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+        <div className="card-surface relative overflow-hidden p-4">
+          <div className="absolute inset-x-0 top-0 h-1 bg-emerald-500" />
+          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
             Active Status
           </p>
-          <p className="font-display text-2xl font-bold text-emerald-700 dark:text-emerald-300 mt-1">
+          <p className="font-display text-2xl font-bold text-emerald-700 dark:text-emerald-300 mt-1.5">
             {counts.active}
           </p>
         </div>
 
-        <div className="card-surface p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-primary-700 dark:text-brass-300">
+        <div className="card-surface relative overflow-hidden p-4">
+          <div className="absolute inset-x-0 top-0 h-1 bg-brass-500" />
+          <p className="text-[10px] font-bold uppercase tracking-wider text-primary-700 dark:text-brass-300">
             Male
           </p>
-          <p className="font-display text-2xl font-bold text-primary-800 dark:text-primary-100 mt-1">
+          <p className="font-display text-2xl font-bold text-primary-800 dark:text-primary-100 mt-1.5">
             {counts.male}
           </p>
         </div>
 
-        <div className="card-surface p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-primary-700 dark:text-brass-300">
+        <div className="card-surface relative overflow-hidden p-4">
+          <div className="absolute inset-x-0 top-0 h-1 bg-brass-400" />
+          <p className="text-[10px] font-bold uppercase tracking-wider text-primary-700 dark:text-brass-300">
             Female
           </p>
-          <p className="font-display text-2xl font-bold text-primary-800 dark:text-primary-100 mt-1">
+          <p className="font-display text-2xl font-bold text-primary-800 dark:text-primary-100 mt-1.5">
             {counts.female}
           </p>
         </div>
@@ -207,9 +211,9 @@ export function JanabMusaeden() {
             <button
               key={gender}
               onClick={() => setGenderFilter(gender)}
-              className={`rounded-xl px-3 py-1.5 text-xs font-medium transition-all ${
+              className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all ${
                 genderFilter === gender
-                  ? 'bg-primary-900 text-white dark:bg-primary-100 dark:text-primary-950 shadow-soft'
+                  ? 'bg-brass-500 text-[#0C1A17] font-bold shadow-sm'
                   : 'text-ink/60 hover:text-ink hover:bg-primary-900/5 dark:text-primary-100/60 dark:hover:bg-primary-100/5'
               }`}
             >
